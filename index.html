@@ -75,7 +75,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .pill{flex:1;background:var(--gold);color:#4a2f00;border-radius:16px;font-weight:800;font-size:17px;box-shadow:0 5px 0 #b57f00}
 .big{background:var(--go);color:#fff;font:400 26px "Lilita One","Baloo 2",sans-serif;border-radius:18px;min-height:58px;box-shadow:0 5px 0 #12702a}
 .alt{background:#dfe9ff;border-radius:14px;font-weight:700}
-#win,#onl,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:#04133fb8}
+#win,#onl,#buy,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:#04133fb8}
 .dlg>div{width:min(100%,430px);max-height:100%;overflow-y:auto;background:#fff;border-radius:26px;border:5px solid #fff;box-shadow:0 0 0 4px #0d2f86}
 .dlg header{display:flex;align-items:center;justify-content:space-between;background:#1f62de;color:#fff;border-radius:20px 20px 0 0;padding:6px 8px 6px 18px}
 .dlg h2{margin:0;font:400 25px/1.1 "Lilita One","Baloo 2",sans-serif}
@@ -159,9 +159,13 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <section style="padding-bottom:16px"><ul class="rows" id="hlist"></ul></section></div></div>
 <div id="shp" class="dlg" hidden role="dialog" aria-label="Shop"><div>
   <header><h2>Shop</h2><button class="x" aria-label="Close">X</button></header>
-  <section style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p style="font-size:15px">Win a game 100, second place 40, piece home 10, capture 5. Daily gift 50.</p><span class="coin" id="bank2" style="flex:none"></span></section>
+  <section style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p style="font-size:15px">Win a game <span id="winC">100</span>, second place 40, piece home 10, capture 5. Daily gift 50.</p><span class="coin" id="bank2" style="flex:none"></span></section>
   <section><h3>Dice</h3><div class="pick" id="sdice" style="grid-auto-flow:row;grid-template-columns:repeat(4,1fr)"></div></section>
   <section style="padding-bottom:16px"><h3>Board</h3><div class="pick" id="sboard"></div></section>
+</div></div>
+<div id="buy" class="dlg" hidden role="alertdialog" aria-labelledby="buyT" style="z-index:8"><div>
+  <section style="display:grid;justify-items:center;text-align:center;gap:2px;padding-top:16px"><div id="buyP"></div><p id="buyT" style="font-size:22px;font-weight:800;margin:4px 0 0"></p><p id="buyD" style="margin:0"></p></section>
+  <div class="two" style="grid-template-columns:1fr 1fr;padding:12px 14px 18px"><button class="alt" id="buyN" data-shut>Cancel</button><button class="big" id="buyY" style="margin:0"></button></div>
 </div></div>
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
@@ -725,7 +729,7 @@ const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['cla
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=34; // raise this and version.json together with every release
+const VER=35; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
@@ -1005,7 +1009,7 @@ const PIC={};
 }
 const paintDice=()=>{const q=SHOP.dice.find(q=>q[0]===me.dice);if(q)dice.material=[3,4,1,6,2,5].map(k=>dice.userData.face(k,q))};paintDice();
 let foe='c';
-function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','pri','his'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
+function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','buy','pri','his'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
 function setup(){
   const F=fun(),b=(k,v,on,h)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${on}">${h}</button>`;
   $('win').hidden=false;$('wh').textContent=foe==='c'?'Play the computer':foe==='o'?'Online game':'Pass and play';
@@ -1028,13 +1032,17 @@ $('gear2').onclick=()=>{drawSet();$('set').hidden=false};
 // shop
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 if(me.day!==today()){me.day=today();me.coins+=50;keepMe()}
-function drawShop(){$('bank').textContent=$('bank2').textContent=me.coins;
+function drawShop(){$('winC').textContent=APP.win;$('bank').textContent=$('bank2').textContent=me.coins;
   const row=(k,pic)=>{$('s'+k).innerHTML=SHOP[k].map(q=>{const own=me.own.includes(q[0]);return `<button data-k="${k}" data-v="${q[0]}" aria-pressed="${me[k]===q[0]}">${pic(q)}${q[1]}<small>${me[k]===q[0]?'In use':own?'Use':q[2]+' coins'}</small></button>`}).join('')};
   row('dice',q=>`<span class="sw" style="background:${q[3]}"><span style="display:grid;grid-template-columns:1fr 1fr;gap:7px">${`<i style="width:11px;height:11px;border-radius:50%;background:${q[4]}"></i>`.repeat(4)}</span></span>`);
   row('board',q=>`<span class="sw" style="background:${q[3]};border-color:${css(q[7])}"><span style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${TEAM.map(t=>`<i style="width:19px;height:19px;border-radius:4px;background:${css(t.c)}"></i>`).join('')}</span></span>`)}
 $('shp').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const {k,v}=b.dataset,q=SHOP[k].find(q=>q[0]===v);
-  if(!me.own.includes(v)){if(me.coins<q[2]){b.querySelector('small').textContent=`Need ${q[2]-me.coins} more`;fx.no();return}me.coins-=q[2];me.own.push(v);play('coin',.8)}
-  me[k]=v;keepMe();if(k==='dice')paintDice();drawShop()};
+  if(me.own.includes(v))return wear(k,v);
+  // nothing is bought before the player says yes
+  const n=q[1]+(k==='dice'?' dice':' board'),short=q[2]-me.coins;$('buyP').innerHTML=b.querySelector('.sw').outerHTML;$('buyT').textContent=short>0?'Not enough coins':`Buy ${n}?`;
+  $('buyD').textContent=short>0?`${n} costs ${q[2]} coins. You need ${short} more.`:`It costs ${q[2]} coins. You will have ${me.coins-q[2]} left.`;$('buyY').hidden=short>0;$('buyY').textContent=`Buy, ${q[2]}`;$('buyN').textContent=short>0?'OK':'Cancel';$('buyN').style.gridColumn=short>0?'1/3':'';if(short>0)fx.no();
+  $('buyY').onclick=()=>{$('buy').hidden=true;if(me.own.includes(v)||me.coins<q[2])return;me.coins-=q[2];me.own.push(v);play('coin',.8);wear(k,v)};$('buy').hidden=false};
+function wear(k,v){me[k]=v;keepMe();if(k==='dice')paintDice();drawShop()}
 $('shop').onclick=$('bank').onclick=()=>{drawShop();$('shp').hidden=false};
 // profile
 let face0='';
