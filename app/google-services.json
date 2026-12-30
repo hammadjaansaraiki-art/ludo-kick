@@ -1,0 +1,40 @@
+{
+    "project_info": {
+        "project_number": "812828615363",
+        "firebase_url": "https://ludo-kick-default-rtdb.asia-southeast1.firebasedatabase.app",
+        "project_id": "ludo-kick",
+        "storage_bucket": "ludo-kick.firebasestorage.app"
+    },
+    "client": [
+        {
+            "client_info": {
+                "mobilesdk_app_id": "1:812828615363:android:dd4cd2dabf009e8de2f876",
+                "android_client_info": {
+                    "package_name": "com.ludokick.fununlimited"
+                }
+            },
+            "oauth_client": [
+                {
+                    "client_id": "812828615363-fct5k30470ojnfr2kau8j3rsl12ehsqe.apps.googleusercontent.com",
+                    "client_type": 3
+                }
+            ],
+            "api_key": [
+                {
+                    "current_key": "AIzaSyCoWVpiezgncI59iJlogZwDfiTvTRmT7p8"
+                }
+            ],
+            "services": {
+                "appinvite_service": {
+                    "other_platform_oauth_client": [
+                        {
+                            "client_id": "812828615363-fct5k30470ojnfr2kau8j3rsl12ehsqe.apps.googleusercontent.com",
+                            "client_type": 3
+                        }
+                    ]
+                }
+            }
+        }
+    ],
+    "configuration_version": "1"
+}
