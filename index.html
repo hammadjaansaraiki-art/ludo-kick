@@ -1085,9 +1085,14 @@ let push=0; // the dice sinks under the finger, then springs back
 function ripple(x,y,c){const e=document.createElement('i');e.className='rip';e.style.cssText=`left:${x}px;top:${y}px;border-color:${c}`;document.body.append(e);setTimeout(()=>e.remove(),450)}
 function tapAt(x,y){
   if(!wait||wait.k==='hit')return;const px=o=>{const q=o.clone().project(cam);return Math.hypot((q.x+1)/2*innerWidth-x,(1-q.y)/2*innerHeight-y)};S.init();
-  if(wait.k==='roll'){const h=homeSpot(turn),h2=h.clone().add(V(3,0,0)).project(cam),h1=h.clone().project(cam);
-    if(px(dice.position)<74||px(h)<Math.hypot((h2.x-h1.x)*innerWidth/2,(h2.y-h1.y)*innerHeight/2)){push=1;buzz(22);play('tok',.7);ripple(x,y,css(TEAM[turn].c));answer()}return}
-  let b=null,bd=66;for(const p of wait.o){const k=px(lift(p.root.position.clone(),1,p.pl));if(k<bd){bd=k;b=p}}if(b){b.poke=1;buzz(16);ripple(x,y,css(TEAM[b.pl].c));answer(b)}
+  if(wait.k==='roll'){ // only the box or the name plate of the player whose turn it is
+    const on=(e,g)=>{const q=e?.getBoundingClientRect();return q&&x>q.left-g&&x<q.right+g&&y>q.top-g&&y<q.bottom+g};
+    if(on($('slots').children[vis(turn)],4)||on($('chip'+turn),2)){push=1;buzz(22);play('tok',.7);ripple(x,y,css(TEAM[turn].c));answer()}return}
+  // the finger has to be on one of the pieces that may move: a tap on anybody else's piece, or on an empty place, does nothing
+  const spotOf=p=>px(lift(p.root.position.clone(),.55*p.root.scale.x*(p.head?1.6:1),p.pl)),cell=Math.abs(V(1,G,0).project(cam).x-V(0,G,0).project(cam).x)*innerWidth/2;
+  let b=null,bd=Math.max(34,cell*1.35);for(const p of wait.o){const k=spotOf(p);if(k<bd){bd=k;b=p}}
+  if(b&&pieces.some(q=>!wait.o.includes(q)&&!(q.pl===b.pl&&q.step===b.step)&&spotOf(q)<bd-cell*.3))b=null;
+  if(b){b.poke=1;buzz(16);ripple(x,y,css(TEAM[b.pl].c));answer(b)}
 }
 addEventListener('keydown',e=>{if(e.code==='Space'&&wait?.k==='roll'&&$('set').hidden){e.preventDefault();answer()}});
 addEventListener('resize',()=>{if(!inMenu)fit()});
