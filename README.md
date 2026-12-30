@@ -7,3 +7,5 @@ A Ludo game with classic pieces and a Fun mode with little people and animals.
 - `firestore.rules` (accounts) and `database.rules.json` (online rooms) are the database rules. Paste each in Firebase under its own Rules tab.
 
 Character bodies and animations: KayKit Adventurers by Kay Lousberg (CC0).
+
+The Android app is built by GitHub (Actions, "Android app") from the folder `app`. The signed APK is under Releases.
