@@ -161,7 +161,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
   <section><ul style="padding-left:20px;margin:0">
-    <li>Roll a 6 to bring a piece out.</li><li>The dice is random and nobody is chosen to win. While all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6. This is the same for every player and the computer.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish.</li>
+    <li>Roll a 6 to bring a piece out.</li><li>The dice is random and nobody is chosen to win. While all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6. This is the same for every player and the computer.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li>
   </ul></section><button class="big go" data-shut>Got it</button>
 </div></div>
 <div id="yes" class="dlg" hidden role="dialog" aria-label="Leave the game" style="z-index:8"><div>
@@ -179,6 +179,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .p0{left:8px;top:var(--bb,80%)}.p1{left:8px;bottom:var(--bt,80%)}.p2{right:8px;bottom:var(--bt,80%)}.p3{right:8px;top:var(--bb,80%)}
 #top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:space-between}
 #top button{pointer-events:auto;background:#0d2f86dd;color:#fff;border-radius:12px;padding:0 12px;font-weight:700;font-size:14px}
+#pairs{margin:0;background:#fff;color:#12275a;border-radius:12px;padding:3px 12px;text-align:center;font-weight:700;font-size:14px;line-height:1.2}#pairs[hidden]{display:none}#pairs b{display:block}#pairs span{display:flex;align-items:center;justify-content:center;gap:3px}#pairs i{width:15px;height:15px;border-radius:50%}
 #top div{display:flex;gap:6px}
 #set{position:fixed;inset:0;display:grid;place-content:center;background:#0007;z-index:7}
 #set>div{background:var(--cream);border:6px solid var(--wood);border-radius:24px;padding:14px 16px;width:min(92vw,360px);display:grid;gap:8px;max-height:94vh;overflow-y:auto}
@@ -216,6 +217,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="hud" hidden>
   <div id="top">
     <button id="home">Menu</button>
+    <p id="pairs" hidden><b>2 vs 2</b><span><i style="background:#e8292e"></i><i style="background:#fdbd00"></i> vs <i style="background:#12a150"></i><i style="background:#1b7cf2"></i></span></p>
     <button id="gear">Settings</button>
   </div>
   <div id="chips"></div>
@@ -638,7 +640,7 @@ function drawLobby(){
   $('men').innerHTML=l.map((p,i)=>`<li><img src="${net.pics[p.cid]||(p.cid===CID&&okPic(me.pic)?me.pic:PIC[p.face])}" alt=""><div>${esc(p.name)}<small style="display:block;font-weight:600;font-size:14px">Lv ${p.lv} ${rankOf(p.lv)[1]}${p.title?", "+esc(p.title):""}</small></div><span>${p.cid===CID?'You':''}${i===0?(p.cid===CID?', host':'Host'):''}</span></li>`).join('');
   $('onext').hidden=!h||!!net.auto;if(net.auto){$('owait').textContent='Match found. Starting…';return}$('owait').textContent=h?(l.length<2?'Waiting for friends. Empty places are played by bots.':'Everyone here? Start when you are ready.'):'Waiting for the host to start…';
 }
-$('onext').onclick=()=>{foe='o';setup();$('onl').hidden=true};
+$('onext').onclick=()=>{foe='o';cfg.team=false;setup();$('onl').hidden=true};
 const seatOf=cid=>net.on?net.map.findIndex(m=>m&&m.cid===cid):-1;
 function hostStart(){
   const l=lobby().slice(0,4);if(cfg.count<l.length)cfg.count=l.length;const o=cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,2,1,3],map=[null,null,null,null];
@@ -958,6 +960,7 @@ function begin(sv){
   build();rolling=false;shown=-1;$('say').style.opacity=0;$('say').textContent='';sayT=0;if(sv){turn=sv.turn;ranks=sv.ranks;order=sv.order;for(const [pl,i,s,o] of sv.st){const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=o;if(s>=0){p.pose=s===HOME?'cheer':'idle';mood(p,'happy')}}slots();pieces.forEach(p=>{p.root.position.copy(p.at)})}
   if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('phr').hidden=true;
   $('chips').innerHTML=seats().map(p=>`<div class="chip p${vis(p)}" id="chip${p}" style="background:${css(new T.Color(TEAM[p].c).multiplyScalar(p===2?.62:.8).getHex())}"></div>`).join('');
+  $('pairs').hidden=!(cfg.team&&cfg.count==4);if(!$('pairs').hidden)say(mySeat()>=0?`Your partner is ${TEAM[(mySeat()+2)%4].n}. Partners never kick each other.`:'Red and Yellow against Green and Blue');
   fit();view.t.copy(view.bt);view.d=view.bd;view.p=view.bp;view.yo=view.byo;loop();
 }
 
@@ -994,7 +997,7 @@ function setup(){
   $('mode').innerHTML=b('mode','fun',F,`<img src="${PIC.mix0}" alt="">Fun<small>People, animals and flips</small>`)+b('mode','normal',!F,`<img src="${PIC.pawn0}" alt="">Normal<small>Classic pawns</small>`);
   const least=foe==='o'?Math.max(2,Math.min(4,lobby().length)):2;if(cfg.count<least)cfg.count=least;
   $('count').innerHTML=[2,3,4].map(n=>n<least?'':b('count',n,cfg.count==n,n)).join('');
-  $('tm').hidden=cfg.count!=4;$('team').innerHTML=b('team','',!cfg.team,'Solo<small>Everyone for themselves</small>')+b('team','1',cfg.team,'2 vs 2<small>Red and Yellow, Green and Blue</small>');
+  $('tm').hidden=cfg.count!=4;$('team').innerHTML=b('team','',!cfg.team,'Solo<small>Everyone for themselves</small>')+b('team','1',cfg.team,'2 vs 2<small>Red and Yellow are partners, Green and Blue are partners. Partners never kick each other.</small>');
   $('who').hidden=!F||foe==='o';$('wt2').textContent=foe==='c'?'Your team':'Tap a team to change it';
   const nm={boys:'Boys',girls:'Girls',animals:'Animals',heroes:'Heroes',mix:'Mixed'};
   $('kinds').className='pick k4';$('kinds').innerHTML=foe==='c'?Object.keys(nm).map(k=>b('kind0',k,cfg.kind[0]===k,`<img src="${PIC[k+0]}" alt="">${nm[k]}`)).join(''):seats().map(p=>b('kind',p,false,`<img src="${PIC[cfg.kind[p]+p]}" alt=""><span style="color:${css(new T.Color(TEAM[p].c).multiplyScalar(.7).getHex())}">${TEAM[p].n}</span><small>${nm[cfg.kind[p]]}</small>`)).join('');
@@ -1004,7 +1007,7 @@ $('win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(k==='mode')cfg.mode=v;if(k==='count')cfg.count=+v;if(k==='team')cfg.team=!!v;if(k==='kind0')cfg.kind[0]=v;if(k==='kind'){const o=['boys','girls','animals','heroes','mix'];cfg.kind[v]=o[(o.indexOf(cfg.kind[v])+1)%5]}if(k)setup()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.init();fx.tap();buzz(8)}const d=e.target.closest('.dlg');if(!d)return;
   if(e.target.closest('.x,[data-shut]')){d.hidden=true;if(d.id==='onl')leaveRoom();if(d.id==='win'&&foe==='o')$('onl').hidden=false}});
-$('vsc').onclick=()=>{foe='c';setup()};$('vsf').onclick=()=>{foe='h';setup()};
+$('vsc').onclick=()=>{foe='c';cfg.team=false;setup()};$('vsf').onclick=()=>{foe='h';cfg.team=false;setup()};
 $('cont').onclick=()=>begin(store.get('ludojb-save2'));$('rules').onclick=()=>{$('set').hidden=true;$('how').hidden=false};
 $('gear2').onclick=()=>{drawSet();$('set').hidden=false};
 // shop
