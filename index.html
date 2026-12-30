@@ -195,7 +195,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 @keyframes rip{from{scale:.3;opacity:1}to{scale:1.5;opacity:0}}
 .big,.tile,.pill,.pick button,.x,#top button,#talk button{transition:transform .08s}.pick button:active,.x:active,#top button:active{transform:scale(.93)}
 #hud .chip{transition:opacity .2s}
-.pow{position:fixed;z-index:26;width:150px;height:150px;translate:-50% -50%;pointer-events:none;background:radial-gradient(circle,#fff 0 22%,#ffe04a 40%,#ff8a1a 75%);clip-path:polygon(50% 0,59% 19%,77% 6%,76% 27%,100% 26%,83% 43%,100% 58%,79% 62%,86% 86%,65% 75%,54% 100%,43% 77%,22% 92%,24% 68%,0 70%,18% 51%,0 33%,23% 32%,17% 8%,39% 21%);animation:pow .42s ease-out forwards}
+.pow{position:fixed;z-index:26;width:92px;height:92px;translate:-50% -50%;pointer-events:none;background:radial-gradient(circle,#fff 0 22%,#ffe04a 40%,#ff8a1a 75%);clip-path:polygon(50% 0,59% 19%,77% 6%,76% 27%,100% 26%,83% 43%,100% 58%,79% 62%,86% 86%,65% 75%,54% 100%,43% 77%,22% 92%,24% 68%,0 70%,18% 51%,0 33%,23% 32%,17% 8%,39% 21%);animation:pow .42s ease-out forwards}
 @keyframes pow{0%{transform:rotate(-20deg) scale(.2)}35%{transform:rotate(4deg) scale(1.15);opacity:1}100%{transform:rotate(16deg) scale(1.5);opacity:0}}
 #hit{position:absolute;left:0;right:0;bottom:12px;display:grid;justify-items:center;pointer-events:none}
 #hit.rev{bottom:auto;top:12px}
@@ -307,7 +307,7 @@ if(!window.THREE){$('bar').lastChild.textContent='The 3D engine did not load. Ch
 const T=THREE; let R;
 try{R=new T.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,powerPreference:'high-performance'})}
 catch(e){$('bar').lastChild.textContent='This browser cannot show 3D (WebGL).';throw e}
-let dpr=Math.min(devicePixelRatio||1,2);
+let dpr=Math.min(devicePixelRatio||1,3);const DMIN=Math.min(devicePixelRatio||1,2);
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.LinearToneMapping;R.toneMappingExposure=.74;R.setClearColor(0,0);
 const scene=new T.Scene(), cam=new T.PerspectiveCamera(32,1,1,400);
 cam.near=6;cam.far=400;cam.up.set(0,0,-1);
@@ -529,11 +529,15 @@ function burning(dt){let any=false;for(let i=0;i<FN;i++){const p=flames[i];if(p.
 
 /* ---- Dice ---- */
 const dice=(()=>{
-  const g=new T.BoxGeometry(1,1,1,10,10,10),p=g.attributes.position,n=g.attributes.normal,v=V(),c=V(),r=.17;
-  for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);c.copy(v).clampScalar(-.5+r,.5-r);v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setXYZ(i,c.x+v.x*r,c.y+v.y*r,c.z+v.z*r)}
+  const N=9,r=.17,g=new T.BoxGeometry(1,1,1,2*N+1,2*N+1,2*N+1),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,v=V(),c=V();
+  const at=x=>{const i=Math.round((x+.5)*(2*N+1)),b=j=>r*Math.tan(PI/4*j/N);return i<=N?-.5+r-b(N-i):.5-r+b(i-N-1)}; // one flat middle, nine small steps round each edge
+  for(let i=0;i<p.count;i++){v.set(at(p.getX(i)),at(p.getY(i)),at(p.getZ(i)));uv.setXY(i,at(uv.getX(i)-.5)+.5,at(uv.getY(i)-.5)+.5);c.copy(v).clampScalar(-.5+r,.5-r);v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setXYZ(i,c.x+v.x*r,c.y+v.y*r,c.z+v.z*r)}
+  const lit=o=>new T.MeshPhysicalMaterial({...o,emissiveMap:o.map}); // glows a little by itself, so no side turns black at the edge
   const D={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[-1,1],[1,1],[0,0]],6:[[-1,-1],[-1,0],[-1,1],[1,-1],[1,0],[1,1]]};
-  const face=(k,q=['','',0,'#fffaf0','#26150e','#d3261e'])=>new T.MeshPhysicalMaterial({roughness:.22,clearcoat:1,clearcoatRoughness:.12,map:canvasTex(256,256,(x,w)=>{x.fillStyle=q[3];x.fillRect(0,0,w,w);for(const [a,b] of D[k]){const cx=w/2+a*62,cy=w/2+b*62,rr=k===1?42:27;x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=k===1?q[5]:q[4];x.fill();x.beginPath();x.arc(cx-rr*.25,cy-rr*.25,rr*.35,0,7);x.fillStyle='#fff3';x.fill()}})});
-  const m=mesh(g,[3,4,1,6,2,5].map(k=>face(k)));m.scale.setScalar(1.2);m.userData.face=face;return m})();
+  const face=(k,q=['','',0,'#fffaf0','#26150e','#d3261e'])=>lit({roughness:.3,clearcoat:.5,clearcoatRoughness:.2,color:0xe2e2e2,emissive:0xffffff,emissiveIntensity:.46,map:canvasTex(512,512,(x,w)=>{x.fillStyle=q[3];x.fillRect(0,0,w,w);
+    for(let i=0;i<88;i++){x.strokeStyle=`rgba(40,30,70,${.34*(1-i/88)**1.6})`;x.lineWidth=1;x.strokeRect(i+.5,i+.5,w-i*2-1,w-i*2-1)} // the edge turns a little darker, so the shape stays clear on any colour
+    for(const [a,b] of D[k]){const cx=w/2+a*124,cy=w/2+b*124,rr=k===1?80:54;x.beginPath();x.arc(cx,cy+5,rr+3,0,7);x.fillStyle='#fff9';x.fill();x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=k===1?q[5]:q[4];x.fill();const h=x.createLinearGradient(0,cy-rr,0,cy+rr);h.addColorStop(0,'#0006');h.addColorStop(.45,'#0000');h.addColorStop(1,'#fff3');x.fillStyle=h;x.fill()}})});
+  const m=mesh(g,[3,4,1,6,2,5].map(k=>face(k)));m.castShadow=true;m.scale.setScalar(1.2);m.receiveShadow=false;m.userData.face=face;return m})();
 // The dice never leaves the middle. The round plate under it takes the colour of whoever is playing.
 const plate=mesh(new T.CylinderGeometry(1.14,1.2,.1,48),new T.MeshPhysicalMaterial({color:0xe5322b,roughness:.3,clearcoat:.8,emissive:0xe5322b,emissiveIntensity:.35}),0,G+.09,0);
 const ring=mesh(new T.TorusGeometry(1.14,.05,12,56),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35,roughness:.3}),0,G+.15,0,false);ring.rotation.x=PI/2;board.add(plate,ring,dice);
@@ -791,28 +795,28 @@ async function kick(p,vic,dest){
     await Promise.all(vic.map(async(v,i)=>{v.busy=true;v.gs=1.25;await tw(i*.12+.01);v.step=-1;slots();await hop(v,v.at,.75,3.5,1);v.busy=false;fx.land()}));return}
   // every capture lets the player pick the move
   const rnd3=()=>Math.random()*3|0,style=await decide(p.pl,rnd3,async()=>{if(cfg.who[p.pl]==='c'){await tw(.15);return rnd3()}const c=await ask('hit');buzz(16);return c});
-  // the fighters step up on a stage above the board, big and side on, while the rest goes dim
-  const q=sd(p.pl),K=2.3,S0=V(clamp(dest.x,-3.6,3.6),G+3.2,q>0?clamp(dest.z,-1.5,6):clamp(dest.z,-6,1.5)),dx=S0.x>.5?1:S0.x<-.5?-1:(p.root.position.x<dest.x?1:-1),X=o=>S0.clone().add(V(-dx*o,0,0)),yaw=q>0?1*dx:(PI-1)*dx;
+  // it all happens right where they stand: both grow a little, the attacker comes from behind and hits him on the backside
+  const q=sd(p.pl),Z=1.62,U=Z/2.85,S0=V(clamp(dest.x,-6.35,6.35),G+1.1,dest.z+(flat()?.36*q:0)),dx=S0.x>3?1:S0.x<-3?-1:(p.root.position.x<dest.x?1:-1),X=o=>S0.clone().add(V(-dx*o*U,0,0)),yaw=q>0?1.2*dx:(PI-1.2)*dx;
   const glide=(to,d,h=0,e=k=>k,g)=>{const a=p.root.position.clone(),s0=p.root.scale.x;return tw(d,k=>{arc(p.root.position.lerpVectors(a,to,k),h*4*k*(1-k),p.pl);if(g)p.root.scale.setScalar(lerp(s0,g,k))},e)};
-  p.pose='idle';p.yaw=yaw;focus={p:dest.clone(),z:.42,w:.92};veil.on=1;
-  vic.forEach((v,i)=>{v.busy=true;v.sdo=q;v.yaw=-yaw;v.pose='idle';mood(v,'sad');const a=v.root.position.clone(),s0=v.root.scale.x,b=S0.clone().add(V(dx*i*1.1,0,0));tw(.35,k=>{v.root.position.lerpVectors(a,b,k);v.root.scale.setScalar(lerp(s0,K*CH,k))},io)});
-  fx.whoosh();await glide(X(2.9),.35,0,io,K*CH);vic.forEach(v=>v.pose='stun');
-  const glow=(c,n)=>{const o=lift(p.root.position.clone(),2,p.pl);for(let i=0;i<n;i++){const a=rnd(PI*2);puff(o.x+Math.cos(a)*2.4,o.y+1.4,o.z+Math.sin(a)*2.4,{vx:-Math.cos(a)*6,vz:-Math.sin(a)*6,l:.38,s:.15,c})}},smoke=n=>{const o=p.root.position;for(let i=0;i<n;i++)puff(o.x-dx*.5,o.y+.1,o.z+rnd(-.2,.2)*q,{vx:-dx*rnd(2,5),vz:-q*rnd(0,1.4),l:.5,s:.2,e:.12,c:0xf4e6c8,drag:2})};
+  p.pose='idle';p.yaw=yaw;focus={p:dest.clone(),z:.8,w:.6};p.fy=S0.y;
+  vic.forEach((v,i)=>{v.busy=true;v.sdo=q;v.yaw=yaw;v.fy=S0.y;v.pose='idle';const a=v.root.position.clone(),s0=v.root.scale.x,b=S0.clone().add(V(dx*i*.6,0,0));tw(.35,k=>{v.root.position.lerpVectors(a,b,k);v.root.scale.setScalar(lerp(s0,Z,k))},io)});
+  fx.whoosh();await glide(X(2.9),.35,0,io,Z);await tw(.12);
+  const glow=(c,n)=>{const o=lift(p.root.position.clone(),2*U,p.pl);for(let i=0;i<n;i++){const a=rnd(PI*2);puff(o.x+Math.cos(a)*1.5,o.y+1.2,o.z+Math.sin(a)*1.5,{vx:-Math.cos(a)*3.8,vz:-Math.sin(a)*3.8,l:.38,s:.08,c})}},smoke=n=>{const o=p.root.position;for(let i=0;i<n;i++){const c=clouds[ci=(ci+1)%SN];Object.assign(c,{x:o.x-dx*rnd(.1,.4),z:o.z+rnd(-.1,.15)*q,vx:-dx*rnd(.8,2.6),vz:-q*rnd(-.2,.5),s:rnd(.4,.75),r:rnd(6),l:rnd(.4,.7)});c.d=c.l}};
   if(style===0){ // flying kick: step back, run, leap
-    await glide(X(4),.2);p.pose='run';for(let i=0;i<3;i++){smoke(3);fx.step(true);await glide(X(4-(i+1)*.45),.09)}fx.hya(p);p.pose='kick';p.rate=.95;await glide(X(1.45),.34,2.2);
+    await glide(X(4),.2);p.pose='run';for(let i=0;i<3;i++){smoke(3);fx.step(true);await glide(X(4-(i+1)*.45),.09)}fx.hya(p);p.pose='kick';p.rate=.95;await glide(X(1.4),.34,2.2*U);
   }else if(style===1){ // charged punch
-    p.pose='punch';p.rate=.36;for(let i=0;i<6;i++){glow([0xfff27a,0xffa01f,0xffffff][i%3],9);await glide(X(2.9+i*.09),.1)}fx.hya(p);p.rate=2.2;await glide(X(1.35),.13);
+    p.pose='punch';p.rate=.36;for(let i=0;i<6;i++){glow([0xfff27a,0xffa01f,0xffffff][i%3],9);await glide(X(2.9+i*.09),.1)}fx.hya(p);p.rate=2.2;await glide(X(1.95),.13);
   }else{ // bull-style headbutt
-    await glide(X(3.9),.2);p.pose='ram';for(let i=0;i<5;i++){smoke(5);fx.step(true);await tw(.09)}fx.hya(p);await glide(X(1.3),.16,0,k=>k*k);
+    await glide(X(5.4),.2);p.pose='ram';for(let i=0;i<5;i++){smoke(5);fx.step(true);await tw(.09)}fx.hya(p);await glide(X(4),.16,0,k=>k*k);
   }
   // the blow: one frozen instant, a shock ring and a comic word
-  fx.kick();play('slam',.8);buzz([35,20,80]);view.shake=.35;const hp=lift(S0.clone(),2,p.pl);hp.x-=dx*.5;
-  pow(hp);shock(hp,2.2);burst(hp.x,hp.y+1.6,hp.z,34,9,[0xffffff,0xffe04a,0xff7a1a]);
+  fx.kick();play('slam',.8);buzz([35,20,80]);view.shake=.35;vic.forEach(v=>{mood(v,'sad');v.pose='stun'});const hp=lift(S0.clone(),.62*Z,p.pl);hp.x-=dx*.3;
+  pow(hp);shock(hp,1.3);burst(hp.x,hp.y+1.4,hp.z,26,5.5,[0xffffff,0xffe04a,0xff7a1a]);
   if(!rush()){slow=.06;await tw(.01);slow=.4;await tw(.07);slow=1}p.rate=1;
   if(p.pl===mySeat()){pay(5*vic.length,p);bump('caps',vic.length);bump(['kick','punch','butt'][style])}
-  focus={o:vic[0].root,z:.8,w:.6};const fly=Promise.all(vic.map((v,i)=>rocket(v,i*.16)));
-  await glide(X(1.1),.2);p.pose='hero';await tw(.35);p.pose='cheer';p.yaw=0;fx.hoho(p);await tw(.55);veil.on=0;
-  p.pose='tuck';fx.whoosh();{const spin=tw(.5,k=>p.flip.rotation.x=2*PI*io(k));await glide(dest,.5,1.2,io,CH);await spin;p.flip.rotation.x=0}
+  focus={o:vic[0].root,z:.8,w:.6};const fly=Promise.all(vic.map((v,i)=>rocket(v,i*.16,dx)));
+  await glide(X(1.1),.2);p.pose='hero';await tw(.35);p.pose='cheer';p.yaw=0;fx.hoho(p);await tw(.55);
+  p.pose='tuck';fx.whoosh();{const spin=tw(.5,k=>p.flip.rotation.x=2*PI*io(k));await glide(dest,.5,.8,io,ST);p.fy=undefined;await spin;p.flip.rotation.x=0}
   p.pose='hero';fx.land();dust(dest.x,G,dest.z,14,.24);shock(dest);await fly;await tw(.15);
 }
 const veil=mesh(new T.PlaneGeometry(60,60),new T.MeshBasicMaterial({color:0x040b2e,transparent:true,opacity:0,depthWrite:false}),0,G+2.75,0,false,false);veil.rotation.x=-PI/2;veil.on=0;veil.visible=false;scene.add(veil);
@@ -820,13 +824,16 @@ const veil=mesh(new T.PlaneGeometry(60,60),new T.MeshBasicMaterial({color:0x040b
 function pow(o){if(rush())return;const v=o.clone().project(cam),e=document.createElement('i');e.className='pow';e.style.cssText=`left:${(v.x+1)/2*innerWidth}px;top:${(1-v.y)/2*innerHeight}px`;document.body.append(e);setTimeout(()=>e.remove(),420)}
 const rings=[0,1].map(()=>{const m=mesh(new T.RingGeometry(.8,1,48),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}),0,G+.05,0,false,false);m.rotation.x=-PI/2;scene.add(m);return m});
 function shock(o,z=1){const m=rings[0];rings.reverse();m.position.set(o.x,z>1?o.y+1:G+.05,o.z);tw(.45,k=>{m.scale.setScalar((.3+2.4*k)*z);m.material.opacity=.85*(1-k)})}
-async function rocket(v,delay){
-  if(delay)await tw(delay);fx.rocket();fx.scream(v);v.pose='fly';v.sdo=undefined;v.step=-1;slots();
-  const a=v.root.position.clone(),b=v.at.clone(),s0=v.root.scale.x,h=flat()?5.2:8.5,last=a.clone(),dir=V(),up=V(0,1,0),q=new T.Quaternion();
-  await tw(1.75,k=>{
-    const r=v.root.position,e=k*k*(3-2*k),sw=Math.sin(k*PI*4)*.7*(1-k);r.set(lerp(a.x,b.x,e)+sw,lerp(a.y,b.y,k),lerp(a.z,b.z,e)+sw*.6);arc(r,h*Math.sin(PI*k**.85),v.pl);r.z=clamp(r.z,-10.5,10.5);
-    dir.copy(r).sub(last);if(dir.lengthSq()>1e-5){dir.normalize();q.setFromUnitVectors(up,dir);v.root.quaternion.slerp(q,.5);v.body.rotation.y+=.35}last.copy(r);v.free=true;
-    v.root.scale.setScalar(lerp(s0,v.sc,k)*(1+.45*Math.sin(PI*k)));
+async function rocket(v,delay,dx=1){
+  if(delay)await tw(delay);fx.rocket();fx.scream(v);v.pose='fly';v.sdo=undefined;v.fy=undefined;v.step=-1;slots();
+  const a=v.root.position.clone(),b=v.at.clone(),s0=v.root.scale.x,last=a.clone(),dir=V(),up=V(0,1,0),q=new T.Quaternion(),L=1.75,n=b.z>a.z?1:-1,top=G+(flat()?3.4:4.6);
+  const c=V(clamp(a.x+dx*2.6,-5.2,5.2),top,clamp(a.z+n*L,-5.2,5.2)),way=[a,V(lerp(a.x,c.x,.5),lerp(a.y,top,.7),lerp(a.z,c.z-n*L,.5))];
+  for(let i=0;i<=7;i++){const t=i*PI/4;way.push(V(c.x+dx*L*Math.sin(t),top,c.z-n*L*Math.cos(t)))} // the loop
+  way.push(V(lerp(c.x,b.x,.62),lerp(top,b.y,.3),lerp(c.z,b.z,.62)),b);const path=new T.CatmullRomCurve3(way,false,'centripetal');
+  await tw(1.9,k=>{
+    const r=v.root.position;path.getPointAt(clamp(k<.12?k*k/.24+k*.5:(k-.12)/.88*.88+.12,0,1),r);
+    dir.copy(r).sub(last);if(dir.lengthSq()>1e-5){dir.normalize();q.setFromUnitVectors(up,dir);v.root.quaternion.slerp(q,.6);v.body.rotation.y=k*PI*20}last.copy(r);v.free=true;
+    v.root.scale.setScalar(lerp(s0,v.sc,k)*(1+.2*Math.sin(PI*k)));
     const z=v.root.scale.x,hot=k<.9?1:0;for(let i=0;i<5*hot;i++){const w=rnd(-.32,.32)*z,o=rnd(-.15,.35)*z;flame(r.x-dir.x*o-dir.z*w,r.y+.05-dir.y*o,r.z-dir.z*o+dir.x*w,-dir.x*rnd(2,6)+rnd(-.7,.7),rnd(0,.5),-dir.z*rnd(2,6)+rnd(-.7,.7),rnd(.55,1.05)*z*.62,rnd(.28,.62))}
     if(hot&&Math.random()<.6)puff(r.x,r.y,r.z,{vx:-dir.x*rnd(3,8)+rnd(-2,2),vz:-dir.z*rnd(3,8)+rnd(-2,2),l:rnd(.35,.8),s:.05,c:CONF[1]}); // sparks
   });
@@ -1081,7 +1088,7 @@ function step(real){
     if(p.poke>0){p.poke=Math.max(0,p.poke-real*3);const q=Math.sin(PI*p.poke)*.32;p.flip.scale.set(1+q,1-q,1+q)}else p.flip.scale.setScalar(1);
     if(p.head)pose(p,now,dt);
   }
-  pieces.forEach((p,i)=>{const o=p.root.position,s=p.root.scale.x*(p.carry||p.lv?0+!p.lv:1),z=flat()?o.z+sd(p.pl)*(o.y-G)*1.52:o.z,far=1/(1+Math.max(0,o.y-G)*.5);blob.setMatrixAt(i,M4.compose(v1.set(o.x,o.y>G+3||p.step===HOME&&o.y>G+1?-3:G+.012+i*.0004,clamp(z,-8,8)),QF,v2.setScalar(s*far)))});blob.count=pieces.length;blob.instanceMatrix.needsUpdate=true;
+  pieces.forEach((p,i)=>{const o=p.root.position,s=p.root.scale.x*(p.carry||p.lv?0+!p.lv:1),z=flat()?o.z+sd(p.pl)*(o.y-(p.fy??G))*1.52:o.z,far=1/(1+Math.max(0,o.y-(p.fy??G))*.5);blob.setMatrixAt(i,M4.compose(v1.set(o.x,o.y>G+3||p.step===HOME&&o.y>G+1?-3:G+.012+i*.0004,clamp(z,-8,8)),QF,v2.setScalar(s*far)))});blob.count=pieces.length;blob.instanceMatrix.needsUpdate=true;
   marks.forEach((m,i)=>{const p=pick[i];m.visible=!!p;if(p){const s=p.root.scale.x;m.position.copy(p.root.position);const c=m.children[0],q=sd(p.pl);if(flat()){lift(c.position.set(0,.6,0),(fun()?2.5:1.75)*s+.16*Math.sin(now*7),p.pl);c.rotation.set(q*PI/2,0,0)}else{c.position.set(0,(fun()?2.3:1.35)*s+.14*Math.sin(now*7),0);c.rotation.set(PI,now*3,0)}m.children[1].position.y=.04;m.children[1].scale.setScalar(s*(1+.12*Math.sin(now*7)))}});
   if(sayT>0&&(sayT-=real)<=0&&!wait)$('say').style.opacity=0;
   if(playing){const w=wait?.k==='roll',c=TEAM[turn].c;if(shown!==turn){shown=turn;pop=1;plate.material.color.set(c);plate.material.emissive.set(c)}pop=Math.max(0,pop-real*2.5);
@@ -1093,7 +1100,7 @@ function step(real){
 }
 function frame(t){
   const real=Math.min(.05,(t-prev)/1000);acc+=t-prev;prev=t;
-  if(inMenu)acc=cnt=0;else if(++cnt===50){const ms=acc/cnt;if(ms>38&&dpr>1){dpr=Math.max(1,dpr-.35);fit()}else if(ms>45&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}acc=cnt=0} // keeps slower phones smooth
+  if(inMenu)acc=cnt=0;else if(++cnt===50){const ms=acc/cnt;if(ms>36&&dpr>DMIN&&!window.__hd){dpr=Math.max(DMIN,dpr-.35);fit()}else if(ms>42&&sun.shadow.mapSize.x>1024){sun.shadow.mapSize.set(1024,1024);sun.shadow.map?.dispose();sun.shadow.map=null}else if(ms>46&&sun.castShadow)sun.castShadow=false;else if(ms>75&&dpr>1.5&&!window.__hd){dpr=1.5;fit()}acc=cnt=0} // keeps slower phones smooth
   if(!inMenu){if(!window.__hold)step(real);if(!window.__nr)R.render(scene,cam)}
   requestAnimationFrame(frame);
 }
