@@ -3,8 +3,9 @@ import {initializeApp} from 'firebase/app';
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut,deleteUser} from 'firebase/auth';
 import {getFirestore,doc,getDoc,writeBatch,setDoc,serverTimestamp} from 'firebase/firestore/lite';
 const app=initializeApp(__CONFIG__),auth=getAuth(app),db=getFirestore(app),g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
-const user=u=>doc(db,'users',u),id=p=>doc(db,'ids',p),row=d=>({pid:d.pid,name:d.name,coins:d.coins,xp:d.xp,data:d.data,at:serverTimestamp()});
+const user=u=>doc(db,'users',u),id=p=>doc(db,'ids',p),row=d=>({pid:d.pid,name:d.name,coins:d.coins,xp:d.xp,data:d.data,rev:d.rev,ban:false,at:serverTimestamp()});
 window.FB={
+  config:()=>getDoc(doc(db,'app','config')).then(s=>s.exists()?s.data():{}), // the owner's settings, open for everybody to read
   onUser:f=>onAuthStateChanged(auth,f),google:()=>signInWithPopup(auth,g),login:(e,p)=>signInWithEmailAndPassword(auth,e,p),join:(e,p)=>createUserWithEmailAndPassword(auth,e,p),
   forgot:e=>sendPasswordResetEmail(auth,e),out:()=>signOut(auth),
   load:u=>getDoc(user(u)).then(s=>s.exists()?s.data():null),

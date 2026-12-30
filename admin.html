@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Ludo Kick Admin</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#eef2fb;color:#14224a;font:500 16px/1.45 system-ui,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#0d2f86;color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px}h1{font-size:19px;margin:0;flex:1}
+main{max-width:720px;margin:0 auto;padding:14px 14px 80px;display:grid;gap:14px}
+section{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 4px #0d2f8622}h2{font-size:18px;margin:0 0 4px}p{margin:4px 0}.h{color:#52618c;font-size:14.5px;margin:0 0 12px}
+label{display:grid;gap:4px;font-weight:650;margin:12px 0}label small{font-weight:450;color:#52618c}
+input,select,textarea,button{font:inherit;color:inherit}input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:2px solid #c3cfee;border-radius:11px;padding:8px 12px;background:#fff}textarea{min-height:84px}
+button{min-height:46px;border:0;border-radius:11px;padding:8px 16px;font-weight:700;background:#dfe7fb;cursor:pointer}button.p{background:#1f62de;color:#fff}button.d{background:#c9252c;color:#fff}header button{min-height:40px;background:#2a52b8}button:disabled{opacity:.55}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}.ck{display:flex;align-items:center;gap:12px;grid-auto-flow:column}.ck input{width:26px;height:26px;flex:none}
+#st{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#st div{background:#eef2fb;border-radius:12px;padding:10px 12px}#st b{display:block;font-size:26px;line-height:1.15}
+ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px solid #dbe3f7;border-radius:12px;padding:10px 12px}li.b{border-color:#e9a4a7;background:#fff4f4}li p{color:#52618c;font-size:14.5px;overflow-wrap:anywhere}
+#msg{position:fixed;left:12px;right:12px;bottom:14px;margin:auto;max-width:520px;background:#14224a;color:#fff;border-radius:12px;padding:12px 16px;z-index:5;font-weight:600}code{background:#eef2fb;border-radius:6px;padding:2px 6px;overflow-wrap:anywhere;user-select:all}ol{padding-left:22px;margin:8px 0}ol li{border:0;padding:3px 0}
+</style></head><body>
+<header><h1>Ludo Kick Admin</h1><button id="out" hidden>Sign out</button></header>
+<main>
+<section id="s0"><h2>Sign in</h2><p class="h">Yeh page sirf game ke malik ke liye hai.</p><button class="p" id="goo" style="width:100%">Continue with Google</button>
+<form id="f"><label>Email<input id="em" type="email" autocomplete="email" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button style="width:100%">Sign in with email</button></form></section>
+<section id="s1" hidden><h2>Not an admin yet</h2><p>Aap sign in hain, lekin yeh account admin nahi hai. Admin sirf Firebase console se banta hai, taake koi aur khud ko admin na bana sake.</p><p>Aap ka UID: <code id="uid"></code></p><div class="row"><button id="cp">Copy UID</button><button class="p" id="re">Check again</button></div>
+<ol style="list-style:decimal"><li>Firebase console mein Firestore kholo.</li><li><b>Start collection</b> dabao, Collection ID: <code>admins</code></li><li><b>Document ID</b> mein apna UID paste karo.</li><li>Field: <code>name</code>, Value: apna naam. Phir <b>Save</b>.</li></ol></section>
+<div id="s2" hidden style="display:grid;gap:14px">
+<section><h2>Players</h2><p class="h">Sirf woh players jo sign in kar ke khelte hain.</p><div id="st"></div></section>
+<section><h2>Version and update</h2><p class="h">Website par is waqt version <b id="live">?</b> hai. Purane version ko band karne ke liye neeche number barhao.</p>
+<label>Lowest version that may play<input id="min" type="number" min="0" inputmode="numeric"><small>Is se purana version update ke baghair nahi chalega, internet ke baghair bhi nahi.</small></label>
+<label>Days allowed without internet<input id="days" type="number" min="0" max="60" inputmode="numeric"><small>Itne din baad ek dafa internet zaroori hoga. 0 matlab koi pabandi nahi.</small></label>
+<label class="ck"><input id="closed" type="checkbox">Close the game for everybody for now</label></section>
+<section><h2>Message to all players</h2><label>Message<textarea id="note" maxlength="300"></textarea><small>Game ke pehle page par nazar aata hai. Khali chhorne se hat jata hai.</small></label></section>
+<section><h2>Game settings</h2>
+<label>Lucky roll<select id="luck"><option value="0">Off</option><option value="3">After 3 bars (more often)</option><option value="4">After 4 bars (normal)</option><option value="5">After 5 bars</option><option value="6">After 6 bars (rare)</option></select></label>
+<label>Computer level<select id="ai"><option value="auto">Follows the player</option><option value="easy">Always easy</option><option value="hard">Always hard</option></select></label>
+<label>Coins for a win<input id="win" type="number" min="0" max="5000" inputmode="numeric"></label></section>
+<button class="p" id="save">Save all settings</button>
+<section><h2>Find a player</h2><form id="q" class="row"><input id="t" placeholder="10 digit ID or name" aria-label="ID or name" style="flex:3 1 200px"><button class="p">Search</button></form><button id="rec" style="margin-top:8px;width:100%">Show the last 20 players</button><ul id="res"></ul></section>
+<section><h2>What admins changed</h2><button id="lgb" style="width:100%">Show the last 20 changes</button><ul id="lg"></ul></section>
+</div></main><p id="msg" role="status" hidden></p>
+<script src="lib/admin.js"></script><script>
+const $=i=>document.getElementById(i);let me=null,cfg={},live=0,mt;
+const say=(t,k)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').hidden=true,5000)};
+const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)say(ok);return r}catch(e){console.warn(e);say({'permission-denied':'Firebase ne ijazat nahi di. Kya naye rules lag chuke hain?','auth/invalid-credential':'Email ya password ghalat hai.','auth/unauthorized-domain':'Yeh website Firebase ke Authorised domains mein nahi hai.','auth/popup-blocked':'Browser ne Google ki window rok di.','auth/popup-closed-by-user':'Google ki window band ho gayi.','failed-precondition':'Firebase ko ek index chahiye. Console mein diya hua link kholo.'}[e.code]||'Kaam nahi hua: '+(e.code||e.message))}finally{if(b)b.disabled=false}};
+const D={min:0,closed:false,days:3,msg:'',luck:4,ai:'auto',win:100},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
+async function show(){const u=me;$('out').hidden=!u;$('s0').hidden=!!u;$('s1').hidden=$('s2').hidden=true;if(!u)return;$('uid').textContent=u.uid;const ok=await run(null,()=>AD.isAdmin(u.uid));if(me!==u)return;if(!ok){$('s1').hidden=false;return}
+  $('s2').hidden=false;fetch('version.json?'+Date.now()).then(r=>r.json()).then(v=>{live=v.v;$('live').textContent=live}).catch(()=>{});
+  await run(null,async()=>{cfg={...D,...await AD.config()};fill()});stats()}
+function fill(){for(const k of ['min','days','luck','ai','win'])$(k).value=cfg[k];$('note').value=cfg.msg;$('closed').checked=cfg.closed}
+async function stats(){const c=await run(null,()=>AD.counts());if(!c)return;$('st').replaceChildren(...['All players','Played today','Played this week','Blocked'].map((t,i)=>{const d=el('div'),b=el('b',c[i]);d.append(b,t);return d}))}
+$('save').onclick=()=>run($('save'),async()=>{const n=(i,a,b)=>{const v=Number($(i).value);if(!Number.isInteger(v)||v<a||v>b){$(i).focus();throw{message:`number ${a} aur ${b} ke darmiyan hona chahiye.`}}return v};
+  const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:+$('luck').value,ai:$('ai').value,win:n('win',0,5000)};
+  if(c.min>cfg.min&&!live)throw{message:'website ka version pata nahi chala, dobara koshish karo.'};
+  if(c.min>live&&c.min>cfg.min)throw{message:`website par abhi version ${live} hai. Pehle naya version daalo, warna sab players band ho jayenge.`};
+  const what=Object.keys(c).filter(k=>c[k]!==cfg[k]).map(k=>`${k}: ${cfg[k]} → ${c[k]}`).join(', ');if(!what){say('Kuch badla nahi.');return}
+  if((c.closed&&!cfg.closed||c.min>cfg.min)&&!confirm(c.closed&&!cfg.closed?'Game sab ke liye band ho jayegi. Theek hai?':`Version ${c.min} se purani game sab ke liye band ho jayegi. Theek hai?`))return;
+  await AD.setConfig(c,what);cfg=c;say('Save ho gaya. Players ko 10 minute ke andar mil jayega.')});
+function draw(l){$('res').replaceChildren(...(l.length?l.map(p=>{const li=el('li');li.className=p.ban?'b':'';const c=el('input'),x=el('input');for(const [i,v,t] of [[c,p.coins,'Coins'],[x,p.xp,'XP']]){i.type='number';i.min=0;i.value=v;i.setAttribute('aria-label',t)}
+  const mk=(i,t)=>{const l=el('label',t);l.append(i);return l},r=el('div'),r2=el('div'),s=el('button','Save coins and XP'),b=el('button',p.ban?'Unblock':'Block');r.className=r2.className='row';s.className='p';b.className=p.ban?'':'d';
+  const put=(ch,what,btn)=>run(btn,async()=>{await AD.edit(p,ch,`${p.pid} ${what}`);Object.assign(p,ch,{rev:(p.rev||0)+1});draw(l)},'Ho gaya. Player ko game dobara kholne par nazar aayega.');
+  s.onclick=()=>{const a=Number(c.value),y=Number(x.value);if(![a,y].every(v=>Number.isInteger(v)&&v>=0&&v<=1e9))return say('Coins aur XP poore number hone chahiye.');put({coins:a,xp:y},`coins ${p.coins} → ${a}, xp ${p.xp} → ${y}`,s)};
+  b.onclick=()=>{if(confirm(p.ban?'Is player ko dobara ijazat dein?':'Is player ko block karein?'))put({ban:!p.ban},p.ban?'unblocked':'blocked',b)};
+  r.append(mk(c,'Coins'),mk(x,'XP'));r2.append(s,b);li.append(el('b',(p.name||'No name')+(p.ban?' (blocked)':'')),el('p',`ID ${p.pid}, last seen ${when(p.at)}`),r,r2);return li}):[el('li','Koi player nahi mila.')]))}
+$('q').onsubmit=async e=>{e.preventDefault();const t=$('t').value.trim();if(!t)return;const l=await run(e.submitter,()=>AD.find(t));if(l)draw(l)};
+$('rec').onclick=async()=>{const l=await run($('rec'),()=>AD.recent());if(l)draw(l)};
+$('lgb').onclick=async()=>{const l=await run($('lgb'),()=>AD.log());if(l)$('lg').replaceChildren(...(l.length?l.map(x=>{const li=el('li',x.what);li.append(el('p',when(x.at)));return li}):[el('li','Abhi koi tabdeeli nahi hui.')]))};
+$('goo').onclick=()=>run($('goo'),()=>AD.google());$('f').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await AD.login($('em').value.trim(),$('pw').value);$('pw').value=''})};
+$('out').onclick=()=>AD.out();$('re').onclick=show;$('cp').onclick=()=>navigator.clipboard.writeText(me.uid).then(()=>say('Copy ho gaya.'));
+AD.onUser(u=>{me=u;show()});
+</script></body></html>
