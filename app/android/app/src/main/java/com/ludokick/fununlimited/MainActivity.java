@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle state) {
+        registerPlugin(LudoAds.class);
         super.onCreate(state);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); // people think between turns
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);

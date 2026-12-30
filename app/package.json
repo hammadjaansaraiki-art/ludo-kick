@@ -2,6 +2,8 @@
   "name": "ludo-kick-app",
   "version": "1.0.0",
   "private": true,
+  "author": "Hammad Jaan",
+  "license": "UNLICENSED",
   "description": "The Android app of Ludo Kick. The game itself is in the folder above and is copied in when the app is built.",
   "dependencies": {
     "@capacitor-firebase/authentication": "^9.0.0",

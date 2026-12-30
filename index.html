@@ -1,9 +1,11 @@
 <!DOCTYPE html>
-<!-- (c) 2026 Ludo Kick. All rights reserved. Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences. -->
+<!-- Ludo Kick (c) 2026 Hammad Jaan. Designed and developed by Hammad Jaan. All rights reserved. Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Ludo Kick - Fun Unlimited</title>
+<meta name="author" content="Hammad Jaan">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
 <meta name="claude:search" content="A 3D Ludo board game for phones with standard rules and a flat classic board. Fun mode swaps pawns for many different cartoon people and animals who flip out on a six, ride on shoulders and kick rivals back like rockets; Normal mode uses pawns. Play bots, friends on one phone, or friends online with a room code, quick chat and voice clips. Bright blue start screen with big buttons.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preload" as="image" href="img/loading.jpg" media="(orientation:portrait)" fetchpriority="high">
@@ -46,7 +48,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </style>
 <div id="slots" hidden><i class="p0"></i><i class="p1"></i><i class="p2"></i><i class="p3"></i></div>
 <canvas id="c" aria-label="3D Ludo board"></canvas>
-<div id="load"><picture><source media="(orientation:landscape)" srcset="img/loading-wide.jpg"><img class="bg" src="img/loading.jpg" alt=""></picture><h1 class="logo" aria-label="Ludo Kick, Fun Unlimited"><b><i style="background:#e8292e">L</i><i style="background:#12a150">U</i><i style="background:#f7a800">D</i><i style="background:#1b7cf2">O</i></b><span>KICK</span><small>Fun Unlimited</small></h1><div id="bar"><i></i><b>Loading…</b></div></div>
+<div id="load"><picture><source media="(orientation:landscape)" srcset="img/loading-wide.jpg"><img class="bg" src="img/loading.jpg" alt=""></picture><h1 class="logo" aria-label="Ludo Kick, Fun Unlimited"><b><i style="background:#e8292e">L</i><i style="background:#12a150">U</i><i style="background:#f7a800">D</i><i style="background:#1b7cf2">O</i></b><span>KICK</span><small>Fun Unlimited</small></h1><div id="bar"><i></i><b>Loading…</b></div><p id="dev" style="position:absolute;left:0;right:0;bottom:max(8px,env(safe-area-inset-bottom));margin:0;text-align:center;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 4px #000c">Developed by Hammad Jaan</p></div>
 <script>{const i=document.querySelector('#load .bg'),on=()=>i.classList.add('in');i.decode().then(on,on)} // shown only when the whole picture is ready
 requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#bar i").style.transform="scaleX(.55)"}));self.loadT=performance.now()</script>
 
@@ -161,6 +163,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="shp" class="dlg" hidden role="dialog" aria-label="Shop"><div>
   <header><h2>Shop</h2><button class="x" aria-label="Close">X</button></header>
   <section style="display:flex;justify-content:space-between;align-items:center;gap:10px"><p style="font-size:15px">Win a game <span id="winC">100</span>, second place 40, piece home 10, capture 5. Daily gift 50.</p><span class="coin" id="bank2" style="flex:none"></span></section>
+  <section id="vid" hidden><button class="big" id="vidB" style="width:100%;margin:0;font-size:19px;background:#ff7a1a;box-shadow:0 5px 0 #b34c00"></button><p id="vidT" role="status" style="margin:10px 0 0;text-align:center;font-size:15px"></p></section>
   <section><h3>Dice</h3><div class="pick" id="sdice" style="grid-auto-flow:row;grid-template-columns:repeat(4,1fr)"></div></section>
   <section style="padding-bottom:16px"><h3>Board</h3><div class="pick" id="sboard"></div></section>
 </div></div>
@@ -171,7 +174,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
   <section><ul style="padding-left:20px;margin:0">
-    <li>Roll a 6 to bring a piece out.</li><li>The dice is random: every number is equally likely, for every player and the computer. Only while all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li><li id="copyr"><b>© 2026 Ludo Kick. All rights reserved.</b> Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences.</li>
+    <li>Roll a 6 to bring a piece out.</li><li>The dice is random: every number is equally likely, for every player and the computer. Only while all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li><li id="copyr"><b>Ludo Kick © 2026 Hammad Jaan. All rights reserved.</b> Designed and developed by Hammad Jaan. Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences.</li>
   </ul></section><button class="big go" data-shut>Got it</button>
 </div></div>
 <div id="yes" class="dlg" hidden role="dialog" aria-label="Leave the game" style="z-index:8"><div>
@@ -238,7 +241,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <div id="talk" hidden><button id="chat">Chat</button><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button></div>
 </div>
 <div id="ach" role="status"></div>
-<div id="set" hidden role="dialog" aria-label="Settings"><div><h2>Settings</h2><div id="opts" style="display:grid;gap:8px"></div><button class="alt" id="rules">How to play</button><button class="big" id="setok">Done</button></div></div>
+<div id="set" hidden role="dialog" aria-label="Settings"><div><h2>Settings</h2><div id="opts" style="display:grid;gap:8px"></div><button class="alt" id="rules">How to play</button><button class="big" id="setok">Done</button><p id="made" style="margin:8px 0 0;text-align:center;font-size:14px;font-weight:700"></p></div></div>
 <div id="end" hidden><div><h2 id="wt"></h2><ol id="wl"></ol><p id="wc" style="margin:0;text-align:center;font-weight:800;color:#a86a00"></p><button class="big" id="again">Play again</button><button class="alt" id="tomenu">Menu</button></div></div>
 
 <script src="lib/three.min.js"></script>
@@ -730,8 +733,8 @@ const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['cla
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=36; // raise this and version.json together with every release
-const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
+const VER=37; // raise this and version.json together with every release
+const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,ads:true,every:2,gift:50,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
 const fun=()=>cfg.mode==='fun';
@@ -978,7 +981,7 @@ function begin(sv){
   tweens=[];slow=1;veil.on=0;wait=null;focus=null;ranks=[];order=0;turn=0;gain=0;began=Date.now();
   if(sv)Object.assign(cfg,sv.cfg);else if(!net.on)cfg.wall=set.wall
   for(let i=0;i<4;i++)dry[i]=sv?.dry?.[i]||0;build();rolling=false;shown=-1;$('say').style.opacity=0;$('say').textContent='';sayT=0;if(sv){turn=sv.turn;ranks=sv.ranks;order=sv.order;for(const [pl,i,s,o] of sv.st){const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=o;if(s>=0){p.pose=s===HOME?'cheer':'idle';mood(p,'happy')}}slots();pieces.forEach(p=>{p.root.position.copy(p.at)})}
-  if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('phr').hidden=true;
+  if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;adStrip();$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('phr').hidden=true;
   $('chips').innerHTML=seats().map(p=>`<div class="chip p${vis(p)}" id="chip${p}" style="background:${css(new T.Color(TEAM[p].c).multiplyScalar(p===2?.62:.8).getHex())}"></div>`).join('');
   $('pairs').hidden=!(cfg.team&&cfg.count==4);if(!$('pairs').hidden)say(mySeat()>=0?`Your partner is ${TEAM[(mySeat()+2)%4].n}. Partners never kick each other.`:'Red and Yellow against Green and Blue');
   fit();view.t.copy(view.bt);view.d=view.bd;view.p=view.bp;view.yo=view.byo;loop();
@@ -1010,7 +1013,7 @@ const PIC={};
 }
 const paintDice=()=>{const q=SHOP.dice.find(q=>q[0]===me.dice);if(q)dice.material=[3,4,1,6,2,5].map(k=>dice.userData.face(k,q))};paintDice();
 let foe='c';
-function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','buy','pri','his'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
+function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;adStrip();view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','buy','pri','his'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
 function setup(){
   const F=fun(),b=(k,v,on,h)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${on}">${h}</button>`;
   $('win').hidden=false;$('wh').textContent=foe==='c'?'Play the computer':foe==='o'?'Online game':'Pass and play';
@@ -1033,7 +1036,17 @@ $('gear2').onclick=()=>{drawSet();$('set').hidden=false};
 // shop
 const today=()=>{const d=new Date;return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 if(me.day!==today()){me.day=today();me.coins+=50;keepMe()}
-function drawShop(){$('winC').textContent=APP.win;$('bank').textContent=$('bank2').textContent=me.coins;
+/* ---- Ads: only in the Android app, and never while a game is being played ---- */
+const VIDS=10,adsOn=()=>!!window.LK?.ads&&APP.ads;let adOn=false,adBusy=false;
+function adStrip(){if(!window.LK?.ads)return;const on=adsOn()&&inMenu&&!gateWhy();if(on)LK.ads.start();if(on!==adOn){adOn=on;LK.ads.strip(on)}}
+const quiet=async f=>{const m=S.ctx?.state==='running';if(m)S.ctx.suspend();try{return await f()}finally{if(m)S.ctx.resume()}}; // the game is silent under an ad
+const vidsLeft=()=>me.vid?.d===today()?Math.max(0,VIDS-me.vid.n):VIDS;
+function drawVid(t=''){const n=vidsLeft();$('vid').hidden=!adsOn()||!APP.gift;$('vidB').disabled=adBusy||!n;$('vidB').textContent=adBusy?'Opening video…':n?`Watch a video, get ${APP.gift} coins`:'Come back tomorrow';$('vidT').textContent=t||(n?`${n} left today`:'You watched all videos for today.')}
+$('vidB').onclick=async()=>{if(adBusy||!adsOn()||!vidsLeft())return;adBusy=true;drawVid();const won=await quiet(()=>LK.ads.reward());adBusy=false;
+  if(won){me.vid={d:today(),n:VIDS-vidsLeft()+1};me.coins+=APP.gift;keepMe();play('coin',.8);drawShop();drawVid(`You got ${APP.gift} coins. ${vidsLeft()} left today`)}else drawVid('No coins this time. Watch the whole video, or try again when you are online.')};
+// one full ad after every few finished games, on the way out of the result page
+async function afterGame(go){if(adBusy)return;const n=(store.get('ludojb-adn')||0)+1,due=adsOn()&&APP.every>0&&n>=APP.every;store.set('ludojb-adn',due?0:n);if(due){adBusy=true;const seen=await quiet(()=>LK.ads.full());adBusy=false;if(!seen)store.set('ludojb-adn',n)}go()}
+function drawShop(){drawVid();$('winC').textContent=APP.win;$('bank').textContent=$('bank2').textContent=me.coins;
   const row=(k,pic)=>{$('s'+k).innerHTML=SHOP[k].map(q=>{const own=me.own.includes(q[0]);return `<button data-k="${k}" data-v="${q[0]}" aria-pressed="${me[k]===q[0]}">${pic(q)}${q[1]}<small>${me[k]===q[0]?'In use':own?'Use':q[2]+' coins'}</small></button>`}).join('')};
   row('dice',q=>`<span class="sw" style="background:${q[3]}"><span style="display:grid;grid-template-columns:1fr 1fr;gap:7px">${`<i style="width:11px;height:11px;border-radius:50%;background:${q[4]}"></i>`.repeat(4)}</span></span>`);
   row('board',q=>`<span class="sw" style="background:${q[3]};border-color:${css(q[7])}"><span style="display:grid;grid-template-columns:1fr 1fr;gap:4px">${TEAM.map(t=>`<i style="width:19px;height:19px;border-radius:4px;background:${css(t.c)}"></i>`).join('')}</span></span>`)}
@@ -1069,7 +1082,7 @@ const gateWhy=()=>!WEB?'':APP.min>VER?'update':APP.closed?'closed':APP.days>0&&(
 function gate(){const w=gateWhy();$('gate').hidden=!w;if(!w)return false;
   const again=w==='update'&&location.search.startsWith('?v='+APP.min);
   [$('gt').textContent,$('gp').textContent,$('gb').textContent]={update:['New version ready',again?'The new version is still on its way to you. Please try again in a few minutes.':'Update the game to keep playing. Your coins and level stay safe.',again?'Try again':'Update now'],closed:['Back soon',APP.msg||'We are making the game better. Please come back in a little while.','Try again'],net:['Connect to the internet','Please go online for a moment so the game can look for updates. After that you can play without internet again.','Try again']}[w];return true}
-async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('win',0,5000);APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
+async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('win',0,5000);n('every',0,20);n('gift',0,500);APP.ads=c.ads!==false;APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice();adStrip();drawVid()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
 function notice(){$('news').hidden=!APP.msg||APP.seen===APP.msg;$('news').textContent=APP.msg}
 $('news').onclick=()=>{APP.seen=APP.msg;store.set('ludojb-app',APP);notice()};
 $('gb').onclick=async()=>{const w=gateWhy();if(w==='update'){if(window.LK){location.href=APK;return}location.replace(location.pathname+'?v='+APP.min+(location.search.startsWith('?v='+APP.min)?'&t='+Date.now():''));return}$('gb').textContent='Checking…';if(window.FB)await readApp();gate()};
@@ -1105,7 +1118,7 @@ $('accD').onclick=async()=>{if($('accD').textContent==='Delete account'){$('accD
 if(WEB&&!APP.at){APP.at=Date.now();store.set('ludojb-app',APP)}
 if(WEB){const q=document.createElement('script');q.src='lib/fb.js';q.onload=()=>{readApp();drawAcc();FB.onUser(onUser)};document.head.append(q)}
 
-$('again').onclick=()=>net.on?hostStart():begin();$('tomenu').onclick=()=>{leaveRoom();menu();gate()};$('home').onclick=()=>{if(net.on)$('yes').hidden=false;else{save();menu();gate()}};$('bye').onclick=()=>{leaveRoom();menu()};
+$('again').onclick=()=>net.on?hostStart():afterGame(begin);$('tomenu').onclick=()=>afterGame(()=>{leaveRoom();menu();gate()});$('home').onclick=()=>{if(net.on)$('yes').hidden=false;else{save();menu();gate()}};$('bye').onclick=()=>{leaveRoom();menu()};
 const OPT=[['sound','Sound'],['music','Music'],['buzz','Vibration'],['shake','Screen shake'],['follow','Camera follows the action'],['tilt','Tilted 3D view'],['opp','Pass and play: top teams face the other side'],['wall','Two rivals together close the road'],['speed','Speed']];
 function drawSet(){$('opts').innerHTML=OPT.map(([k,t])=>k==='speed'?`<button class="opt" data-k="speed">${t}<span>${set.speed}x</span></button>`:`<button class="opt" role="switch" aria-checked="${set[k]}" data-k="${k}">${t}<span>${set[k]?'On':'Off'}</span></button>`).join('')}
 $('opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;if(k==='wall'&&net.on)return;set[k]=k==='speed'?set.speed%3+1:!set[k];store.set('ludojb-set',set);
@@ -1167,7 +1180,7 @@ function frame(t){
   if(!inMenu){if(!window.__hold)step(real);if(!window.__nr)R.render(scene,cam)}
   requestAnimationFrame(frame);
 }
-build();fit();R.render(scene,cam);menu();gate();notice();
+build();fit();R.render(scene,cam);menu();gate();notice();$('made').textContent=`Ludo Kick 1.${VER}. Developed by Hammad Jaan`;
 requestAnimationFrame(t=>{prev=t;frame(t)});
 { // the bar follows the real downloads, then the page fades away
   let n=0,over=false;const all=Object.values(S.raw),el=$('load'),bar=$('bar').firstChild,end=()=>{if(over)return;over=true;bar.style.transition='transform .3s';bar.style.transform='scaleX(1)';setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),480)},Math.max(350,3000-(performance.now()-self.loadT)))};

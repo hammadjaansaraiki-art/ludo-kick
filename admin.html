@@ -31,6 +31,9 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <section><h2>Game settings</h2>
 <label>Computer level<select id="ai"><option value="auto">Follows the player</option><option value="easy">Always easy</option><option value="hard">Always hard</option></select></label>
 <label>Coins for a win<input id="win" type="number" min="0" max="5000" inputmode="numeric"></label></section>
+<section><h2>Ads</h2><label class="ck"><input id="ads" type="checkbox">Show ads in the app</label>
+<label>Full ad after how many games<input id="every" type="number" min="0" max="20" inputmode="numeric"><small>0 likhne se game ke baad wala ad band ho jata hai.</small></label>
+<label>Coins for watching a video<input id="gift" type="number" min="0" max="500" inputmode="numeric"><small>0 likhne se video wala button chhup jata hai. Ek player ek din mein 10 videos dekh sakta hai.</small></label></section>
 <button class="p" id="save">Save all settings</button>
 <section><h2>Find a player</h2><form id="q" class="row"><input id="t" placeholder="ID, name or full email" aria-label="ID, name or email" style="flex:3 1 200px"><button class="p">Search</button></form><button id="rec" style="margin-top:8px;width:100%">Show the last 20 players</button><ul id="res"></ul></section>
 <section><h2>What admins changed</h2><button id="lgb" style="width:100%">Show the last 20 changes</button><ul id="lg"></ul></section>
@@ -39,14 +42,14 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 const $=i=>document.getElementById(i);let me=null,cfg={},live=0,mt;
 const say=(t,k)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').hidden=true,5000)};
 const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)say(ok);return r}catch(e){console.warn(e);say({'permission-denied':'Firebase ne ijazat nahi di. Kya naye rules lag chuke hain?','auth/invalid-credential':'Email ya password ghalat hai.','auth/unauthorized-domain':'Yeh website Firebase ke Authorised domains mein nahi hai.','auth/popup-blocked':'Browser ne Google ki window rok di.','auth/popup-closed-by-user':'Google ki window band ho gayi.','failed-precondition':'Firebase ko ek index chahiye. Console mein diya hua link kholo.'}[e.code]||'Kaam nahi hua: '+(e.code||e.message))}finally{if(b)b.disabled=false}};
-const D={min:0,closed:false,days:3,msg:'',luck:0,ai:'auto',win:100},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
+const D={min:0,closed:false,days:3,msg:'',luck:0,ai:'auto',win:100,ads:true,every:2,gift:50},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
 async function show(){const u=me;$('out').hidden=!u;$('s0').hidden=!!u;$('s1').hidden=$('s2').hidden=true;if(!u)return;$('uid').textContent=u.uid;const ok=await run(null,()=>AD.isAdmin(u.uid));if(me!==u)return;if(!ok){$('s1').hidden=false;return}
   $('s2').hidden=false;fetch('version.json?'+Date.now()).then(r=>r.json()).then(v=>{live=v.v;$('live').textContent=live}).catch(()=>{});
   await run(null,async()=>{cfg={...D,...await AD.config()};fill()});stats()}
-function fill(){for(const k of ['min','days','ai','win'])$(k).value=cfg[k];$('note').value=cfg.msg;$('closed').checked=cfg.closed}
+function fill(){for(const k of ['min','days','ai','win','every','gift'])$(k).value=cfg[k];$('ads').checked=cfg.ads;$('note').value=cfg.msg;$('closed').checked=cfg.closed}
 async function stats(){const c=await run(null,()=>AD.counts());if(!c)return;$('st').replaceChildren(...['All players','Played today','Played this week','Blocked'].map((t,i)=>{const d=el('div'),b=el('b',c[i]);d.append(b,t);return d}))}
 $('save').onclick=()=>run($('save'),async()=>{const n=(i,a,b)=>{const v=Number($(i).value);if(!Number.isInteger(v)||v<a||v>b){$(i).focus();throw{message:`number ${a} aur ${b} ke darmiyan hona chahiye.`}}return v};
-  const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:0,ai:$('ai').value,win:n('win',0,5000)};
+  const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:0,ai:$('ai').value,win:n('win',0,5000),ads:$('ads').checked,every:n('every',0,20),gift:n('gift',0,500)};
   if(c.min>cfg.min&&!live)throw{message:'website ka version pata nahi chala, dobara koshish karo.'};
   if(c.min>live&&c.min>cfg.min)throw{message:`website par abhi version ${live} hai. Pehle naya version daalo, warna sab players band ho jayenge.`};
   const what=Object.keys(c).filter(k=>c[k]!==cfg[k]).map(k=>`${k}: ${cfg[k]} → ${c[k]}`).join(', ');if(!what){say('Kuch badla nahi.');return}

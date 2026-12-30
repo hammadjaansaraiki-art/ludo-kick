@@ -73,14 +73,17 @@ service cloud.firestore {
     match /app/config {
       allow get: if true;
       allow create, update: if admin()
-        && request.resource.data.keys().hasOnly(['min', 'closed', 'days', 'msg', 'luck', 'ai', 'win'])
+        && request.resource.data.keys().hasOnly(['min', 'closed', 'days', 'msg', 'luck', 'ai', 'win', 'ads', 'every', 'gift'])
         && request.resource.data.min is int && request.resource.data.min >= 0
         && request.resource.data.closed is bool
         && request.resource.data.days is int && request.resource.data.days >= 0
         && request.resource.data.msg is string && request.resource.data.msg.size() <= 300
         && request.resource.data.luck is int
         && request.resource.data.ai in ['auto', 'easy', 'hard']
-        && request.resource.data.win is int && request.resource.data.win >= 0;
+        && request.resource.data.win is int && request.resource.data.win >= 0
+        && request.resource.data.get('ads', true) is bool
+        && request.resource.data.get('every', 2) is int && request.resource.data.get('every', 2) >= 0
+        && request.resource.data.get('gift', 50) is int && request.resource.data.get('gift', 50) >= 0 && request.resource.data.get('gift', 50) <= 500;
     }
     match /log/{entry} {
       allow read: if admin();
