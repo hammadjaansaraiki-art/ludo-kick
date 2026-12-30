@@ -156,7 +156,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
   <section><ul style="padding-left:20px;margin:0">
-    <li>Roll a 6 to bring a piece out.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>Two of your pieces on one square make a block. Rivals cannot land on it or pass it. You can turn this off in Settings.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish.</li>
+    <li>Roll a 6 to bring a piece out.</li><li>The dice is random and nobody is chosen to win. While all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6. This is the same for every player and the computer.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>Two of your pieces on one square make a block. Rivals cannot land on it or pass it. You can turn this off in Settings.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish.</li>
   </ul></section><button class="big go" data-shut>Got it</button>
 </div></div>
 <div id="yes" class="dlg" hidden role="dialog" aria-label="Leave the game" style="z-index:8"><div>
@@ -528,7 +528,7 @@ function burning(dt){let any=false;for(let i=0;i<FN;i++){const p=flames[i];if(p.
   if(any){fireM.instanceMatrix.needsUpdate=true;fireM.instanceColor.needsUpdate=true}}
 
 /* ---- Dice ---- */
-const dice=(()=>{
+const DS=1.56,dice=(()=>{
   const N=9,r=.17,g=new T.BoxGeometry(1,1,1,2*N+1,2*N+1,2*N+1),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,v=V(),c=V();
   const at=x=>{const i=Math.round((x+.5)*(2*N+1)),b=j=>r*Math.tan(PI/4*j/N);return i<=N?-.5+r-b(N-i):.5-r+b(i-N-1)}; // one flat middle, nine small steps round each edge
   for(let i=0;i<p.count;i++){v.set(at(p.getX(i)),at(p.getY(i)),at(p.getZ(i)));uv.setXY(i,at(uv.getX(i)-.5)+.5,at(uv.getY(i)-.5)+.5);c.copy(v).clampScalar(-.5+r,.5-r);v.sub(c).normalize();n.setXYZ(i,v.x,v.y,v.z);p.setXYZ(i,c.x+v.x*r,c.y+v.y*r,c.z+v.z*r)}
@@ -537,12 +537,12 @@ const dice=(()=>{
   const face=(k,q=['','',0,'#fffaf0','#26150e','#d3261e'])=>lit({roughness:.3,clearcoat:.5,clearcoatRoughness:.2,color:0xe2e2e2,emissive:0xffffff,emissiveIntensity:.46,map:canvasTex(512,512,(x,w)=>{x.fillStyle=q[3];x.fillRect(0,0,w,w);
     for(let i=0;i<88;i++){x.strokeStyle=`rgba(40,30,70,${.34*(1-i/88)**1.6})`;x.lineWidth=1;x.strokeRect(i+.5,i+.5,w-i*2-1,w-i*2-1)} // the edge turns a little darker, so the shape stays clear on any colour
     for(const [a,b] of D[k]){const cx=w/2+a*124,cy=w/2+b*124,rr=k===1?80:54;x.beginPath();x.arc(cx,cy+5,rr+3,0,7);x.fillStyle='#fff9';x.fill();x.beginPath();x.arc(cx,cy,rr,0,7);x.fillStyle=k===1?q[5]:q[4];x.fill();const h=x.createLinearGradient(0,cy-rr,0,cy+rr);h.addColorStop(0,'#0006');h.addColorStop(.45,'#0000');h.addColorStop(1,'#fff3');x.fillStyle=h;x.fill()}})});
-  const m=mesh(g,[3,4,1,6,2,5].map(k=>face(k)));m.castShadow=true;m.scale.setScalar(1.2);m.receiveShadow=false;m.userData.face=face;return m})();
+  const m=mesh(g,[3,4,1,6,2,5].map(k=>face(k)));m.castShadow=true;m.scale.setScalar(DS);m.receiveShadow=false;m.userData.face=face;return m})();
 // The dice never leaves the middle. The round plate under it takes the colour of whoever is playing.
-const plate=mesh(new T.CylinderGeometry(1.14,1.2,.1,48),new T.MeshPhysicalMaterial({color:0xe5322b,roughness:.3,clearcoat:.8,emissive:0xe5322b,emissiveIntensity:.35}),0,G+.09,0);
-const ring=mesh(new T.TorusGeometry(1.14,.05,12,56),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35,roughness:.3}),0,G+.15,0,false);ring.rotation.x=PI/2;board.add(plate,ring,dice);
+const plate=mesh(new T.CylinderGeometry(1.32,1.36,.1,64),new T.MeshPhysicalMaterial({color:0xe5322b,roughness:.3,clearcoat:.8,emissive:0xe5322b,emissiveIntensity:.35}),0,G+.09,0);
+const ring=mesh(new T.TorusGeometry(1.32,.05,12,72),std({color:0xffffff,emissive:0xffffff,emissiveIntensity:.35,roughness:.3}),0,G+.15,0,false);ring.rotation.x=PI/2;board.add(plate,ring,dice);
 const edge=mesh(new T.RingGeometry(2.72*Math.SQRT2,2.98*Math.SQRT2,4,1,PI/4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthWrite:false}),0,G+.02,0,false,false);edge.rotation.x=-PI/2;board.add(edge);
-const MID=G+.75;let toss=0,pop=0,shown=-1;
+const MID=G+.93;let toss=0,pop=0,shown=-1;
 const homeSpot=p=>V(BASE[vis(p)][0],G,BASE[vis(p)][1]);
 const UP={1:[0,0,0],6:[PI,0,0],2:[-PI/2,0,0],5:[PI/2,0,0],3:[0,0,PI/2],4:[0,0,-PI/2]};
 const qFor=(k,yaw)=>new T.Quaternion().setFromEuler(new T.Euler(0,yaw,0)).multiply(new T.Quaternion().setFromEuler(new T.Euler(...UP[k])));
@@ -889,23 +889,31 @@ function hud(){
     e.innerHTML=`<img src="${picOf(p)}" alt=""><div>${esc(nameOf(p))}<small>${r>=0?'Finished':gone?'Away':`${lvAt(p)?`Lv ${lvAt(p)}, home ${h}/4`:`Home ${h} of 4`}`}</small></div>${bubs[p]?`<div class="bub">${esc(bubs[p])}</div>`:''}`}
 }
 function bubble(p,t,ms=3200){bubs[p]=t;hud();setTimeout(()=>{if(bubs[p]===t){delete bubs[p];hud()}},ms)}
-const rollValue=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967292);return a[0]%6+1}; // a fair dice, nothing hidden
+const rollValue=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967292);return a[0]%6+1}; // a fair dice
+// The dice knows nothing about who should win. There is one helping rule and it is the same for every player and every bot:
+// while all your pieces wait at home, each miss raises the chance of a 6, and the sixth try is always a 6.
+const HELP=[1/6,1/6,1/4,2/5,3/5,1],dry=[0,0,0,0];
+const stuck=pl=>pieces.filter(p=>p.pl===pl).every(p=>p.step<0||p.step===HOME);
+function rollFor(pl){const m=dry[pl],c=stuck(pl)?HELP[Math.min(m,5)]:m>=9&&pieces.some(p=>p.pl===pl&&p.step<0)?1/3:0;if(!c)return rollValue();
+  const a=new Uint32Array(1);crypto.getRandomValues(a);if(a[0]/2**32<c)return 6;let v;do v=rollValue();while(v===6);return v}
 async function throwDice(n){
-  const q0=dice.quaternion.clone(),q1=qFor(n,rnd(-.35,.35)),ax=V(rnd(-1,1),rnd(-.4,.4),rnd(-1,1)).normalize(),sp=new T.Quaternion(),ang=PI*2*3,y0=dice.position.y;let hit=0;
-  const TS=.74,KN=[0,.03,.095,.165,.24,.325,.42,.53,.66,.74],UPS=[.1,.5,.62,.6,.55,.5,.42,.3,.1];play('roll',1,0,(net.on?1.15:[1,1,1.6,2.2][set.speed]));
-  await tw(TS,k=>{const t=k*TS,e=1-(1-Math.min(1,t/.66))**1.7;let i=0;while(i<8&&t>=KN[i+1])i++;if(i>hit){hit=i;if(i>=8){buzz(16);dust(0,G,0,5,.1)}}
-    const f=clamp((t-KN[i])/(KN[i+1]-KN[i]),0,1),y=UPS[i]*4*f*(1-f)*(i===8?0:1);dice.quaternion.copy(q0).slerp(q1,e).premultiply(sp.setFromAxisAngle(ax,ang*(1-e)));dice.position.set(.22*Math.sin(t*19)*(1-e),lerp(y0,MID,Math.min(1,k*6))+y,.22*Math.cos(t*16)*(1-e));toss=y*1.5});toss=0;
+  const q0=dice.quaternion.clone(),q1=qFor(n,rnd(-.35,.35)),ax=V(rnd(.6,1)*(Math.random()<.5?-1:1),rnd(-.5,.5),rnd(.6,1)*(Math.random()<.5?-1:1)).normalize(),sp=new T.Quaternion(),y0=dice.position.y;
+  const Z=.84,A=.53,B=.66,C=.74,dx=rnd(-.35,.35),dz=rnd(-.35,.35);play('roll',1,0,Z*(net.on?1.15:[1,1,1.6,2.2][set.speed]));let hit=0; // A, B and C are the last knocks in the sound
+  await tw(C/Z,k=>{const t=k*C,e=1-(1-Math.min(1,t/B))**1.5,u=t<A?t/A:0,up=t<A?4*u*(1-u):0,w=t>=A&&t<B?(t-A)/(B-A):0,b=.13*4*w*(1-w);
+    if(!hit&&t>=A){hit=1;play('slam',.4);buzz(18);dust(0,G,0,6,.1)}else if(hit===1&&t>=B){hit=2;play('tok',.5)}
+    dice.quaternion.copy(q0).slerp(q1,e).premultiply(sp.setFromAxisAngle(ax,PI*2*4*(1-e)));toss=4*(up+b);
+    dice.position.set(dx*up,lerp(y0,MID,Math.min(1,k*6))+4.6*up+2.4*b,dz*up)});toss=0;
   dice.quaternion.copy(q1);dice.position.set(0,MID,0);
 }
 const ask=(k,o)=>new Promise(res=>{wait={k,o,res};hud()});
 const answer=v=>{const w=wait;wait=null;hud();w.res(v)};
 function save(){if(net.on)return;store.set('ludojb-save2',playing?{cfg,turn,ranks,order,st:pieces.map(p=>[p.pl,p.i,p.step,p.order])}:null)}
 async function loop(){
-  let sixes=0;
+  let sixes=0;dry.fill(0);
   while(true){
     const pl=turn,cpu=cfg.who[pl]==='c';focus=null;hud();save();
     if(pl===mySeat()||!net.on&&!cpu)fx.turn();
-    const roll=()=>window.__force?.shift()??rollValue(),n=await decide(pl,roll,async()=>{if(cpu)await tw(.35);else await ask('roll');return roll()});await throwDice(n);if(n===6&&pl===mySeat())bump('six');sixes=n===6?sixes+1:0;
+    const roll=()=>window.__force?.shift()??rollFor(pl),n=await decide(pl,roll,async()=>{if(cpu)await tw(.35);else await ask('roll');return roll()});dry[pl]=n===6?0:dry[pl]+1;await throwDice(n);if(n===6&&pl===mySeat())bump('six');sixes=n===6?sixes+1:0;
     let extra=n===6;
     if(sixes===3){fx.no();await tw(.9);extra=false}
     else{
@@ -1094,7 +1102,7 @@ function step(real){
   if(playing){const w=wait?.k==='roll',c=TEAM[turn].c;if(shown!==turn){shown=turn;pop=1;plate.material.color.set(c);plate.material.emissive.set(c)}pop=Math.max(0,pop-real*2.5);
     const s=1+.22*Math.sin(PI*pop)+(w?.045*Math.sin(now*6):0);plate.scale.set(s,1,s);ring.scale.set(s,s,1);
     edge.position.x=BASE[vis(turn)][0];edge.position.z=BASE[vis(turn)][1];edge.material.opacity=.5+.35*Math.sin(now*5);
-    if(w){dice.position.y=MID+.2*Math.abs(Math.sin(now*4));dice.scale.setScalar(1.2+.06*Math.sin(now*6))}else dice.scale.setScalar(1.2);push=Math.max(0,push-real*4);const sq=.38*Math.sin(PI*Math.min(1,push*1.4));dice.scale.multiplyScalar((1-sq*.6)*(flat()?1+toss*.22:1));ring.scale.multiplyScalar(1-sq*.4)}
+    if(w){dice.position.y=MID+.2*Math.abs(Math.sin(now*4));dice.scale.setScalar(DS*(1+.04*Math.sin(now*6)))}else dice.scale.setScalar(DS);push=Math.max(0,push-real*4);const sq=.38*Math.sin(PI*Math.min(1,push*1.4));dice.scale.multiplyScalar((1-sq*.6)*(flat()?1+toss*.2:1));ring.scale.multiplyScalar(1-sq*.4)}
   veil.material.opacity=lerp(veil.material.opacity,veil.on?.62:0,1-Math.exp(-real*9));veil.visible=veil.material.opacity>.02;
   particles(dt);dusting(dt);burning(dt);camera(real);
 }
@@ -1110,7 +1118,7 @@ requestAnimationFrame(t=>{prev=t;frame(t)});
   let n=0,over=false;const all=Object.values(S.raw),el=$('load'),bar=$('bar').firstChild,end=()=>{if(over)return;over=true;bar.style.transition='transform .3s';bar.style.transform='scaleX(1)';setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),480)},Math.max(350,3000-(performance.now()-self.loadT)))};
   all.forEach(q=>q.then(()=>{n++;if(!over){bar.style.transition='transform .3s';bar.style.transform=`scaleX(${.55+.45*n/all.length})`}if(n===all.length)end()}));setTimeout(end,9000);
 }
-window.__ludo={get T(){return T},scene,cam,CLIP,get net(){return net},rush,get audio(){return Object.keys(S.buf).length+'/'+SFX.length+' '+(S.ctx&&S.ctx.state)},get pieces(){return pieces},get wait(){return wait},get turn(){return turn},get ranks(){return ranks},TRACK,answer:v=>answer(v),step,cfg,begin,setPos(l){l.forEach(([pl,i,s])=>{const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=++order;p.pose='idle'})}};
+window.__ludo={get T(){return T},scene,cam,CLIP,get net(){return net},rush,get audio(){return Object.keys(S.buf).length+'/'+SFX.length+' '+(S.ctx&&S.ctx.state)},get pieces(){return pieces},get wait(){return wait},rollFor,dry,get turn(){return turn},get ranks(){return ranks},TRACK,answer:v=>answer(v),step,cfg,begin,setPos(l){l.forEach(([pl,i,s])=>{const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=++order;p.pose='idle'})}};
 })();
 </script>
 </body>
