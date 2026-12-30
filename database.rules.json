@@ -1,0 +1,33 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$room": {
+        ".read": "auth != null && $room.matches(/^ludo-[a-z][a-z][a-z][a-z][a-z]?$/)",
+        "p": {
+          "$peer": {
+            ".write": "auth != null && $peer.beginsWith(auth.uid + '_') && $room.matches(/^ludo-[a-z][a-z][a-z][a-z][a-z]?$/)",
+            ".validate": "$peer.length < 50 && newData.hasChildren(['d', 'at'])",
+            "d": { ".validate": "newData.isString() && newData.val().length <= 700" },
+            "at": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        },
+        "e": {
+          "$peer": {
+            ".write": "auth != null && $peer.beginsWith(auth.uid + '_') && $room.matches(/^ludo-[a-z][a-z][a-z][a-z][a-z]?$/)",
+            "$message": {
+              ".validate": "newData.hasChildren(['t', 'd', 'at'])",
+              "t": { ".validate": "newData.isString() && newData.val().matches(/^(start|act|need|log|chat|voice|pic|match)$/)" },
+              "d": { ".validate": "newData.isString() && newData.val().length <= 4200" },
+              "at": { ".validate": "newData.val() === now" },
+              "$other": { ".validate": false }
+            }
+          }
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

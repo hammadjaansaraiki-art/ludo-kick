@@ -588,6 +588,7 @@ function camera(dt){
 /* ================= ONLINE =================
    Every phone runs the same game. Only two things travel: dice numbers and chosen pieces, kept in one numbered list.
    Whoever is missing entries asks for them, and someone who comes back replays the list quickly. */
+let wantOnline=false,called=(location.search.match(/[?&]room=([A-Za-z]{5})(?![A-Za-z])/)?.[1]||'').toUpperCase(); // a friend's invite link opens the room
 const net={on:false,room:null,api:null,seat:-1,map:[],log:[],i:0,g:'',wait:null,peers:[],host:false,t:0,ask:0,said:0,pics:{},auto:0,hall:null};
 const rush=()=>net.on&&net.log.length-net.i>2;
 const claudeUse=n=>Promise.race([window.claude?.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null),new Promise(r=>setTimeout(r,20000,null))]);
@@ -602,13 +603,13 @@ const send=(t,d)=>net.room?net.room.emit(t,d).catch(e=>{if(e?.code==='not_permit
 const oerr=t=>{$('err').textContent=t;if(playing)say(t)};
 $('vso').onclick=async()=>{
   $('onl').hidden=false;$('err').textContent='';$('o1').hidden=$('o2').hidden=$('onext').hidden=true;$('o0').hidden=false;$('ost').textContent='Connecting…';
-  net.api=await roomP;
-  if(!net.api){$('ost').textContent='Online play is coming soon here. You can play the computer or Pass and play now.';return}
-  $('o0').hidden=true;$('o1').hidden=false};
+  if(WEB){if(!window.FB){$('ost').textContent='Online play needs the internet. Please check your connection.';return}if(!acct){$('onl').hidden=true;wantOnline=true;openLog();lsay('Sign in first to play online with others.');return}net.api=FB.room}else net.api=await roomP;
+  if(!net.api){$('ost').textContent='Online play is not available here. You can play the computer or Pass and play.';return}
+  $('o0').hidden=true;$('o1').hidden=false;if(called){const c=called;called='';enter(c,false)}};
 $('omake').onclick=()=>enter(Array.from({length:5},()=>'ABCDEFGHJKMNPQRSTUVWXYZ'[Math.random()*23|0]).join(''),true);
 $('ojoin').onclick=()=>{const c=$('ocode').value.toUpperCase().replace(/[^A-Z]/g,'');if(c.length!==5)return oerr('A room code has 5 letters.');enter(c,false)};
 async function enter(code,make){
-  $('err').textContent='';let rm;try{rm=await net.api.join('ludo-'+code.toLowerCase())}catch(e){return oerr('Could not open that room. Please try again.')}
+  $('err').textContent='';let rm;try{rm=await net.api.join('ludo-'+code.toLowerCase())}catch(e){return oerr(/PERMISSION/i.test(e?.code||e?.message||'')?'Online play is being set up. Please try again later.':'Could not open that room. Check your internet and try again.')}
   net.room=rm;net.host=make;net.on=false;net.peers=[];net.g='';net.log=[];
   rm.onPeers(c=>{net.peers=c.peers;if(c.joined.some(q=>!q.sameTab))sendPic();drawLobby();autoGo();if(net.on){hud();if(amHost()&&c.joined.length)sendStart()}});
   rm.on('start',m=>{if(!m.sameTab)onStart(m.data)});
@@ -637,7 +638,7 @@ async function seek(n){
 function stopSeek(){clearInterval(seekT);net.hall?.leave?.();net.hall=null;$('o3').hidden=true}
 let autoT=0;function autoGo(){if(!net.auto||net.on)return;const full=lobby().length>=net.auto;if(autoT&&!full)return;clearTimeout(autoT);const go=()=>{autoT=0;if(net.auto&&!net.on&&net.room&&amHost()){cfg.count=net.auto;cfg.mode='fun';cfg.team=false;hostStart()}};if(full)autoT=setTimeout(go,900);else autoT=setTimeout(go,7000)}
 $('om2').onclick=()=>seek(2);$('om4').onclick=()=>seek(4);
-$('oinv').onclick=()=>{const c=$('code').textContent;copy(`Play Ludo Kick with me! Open the game, tap Play online and type this room code: ${c}`,$('oinv'),'Room code '+c)};
+$('oinv').onclick=()=>{const c=$('code').textContent;const t=WEB?`Play Ludo Kick with me! Tap to join my room ${c}: ${location.origin+location.pathname}?room=${c}`:`Play Ludo Kick with me! Open the game, tap Play online and type this room code: ${c}`;if(WEB&&navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,$('oinv'),'Room code '+c)};
 function drawLobby(){
   if(!net.room||net.on)return;const l=lobby(),h=amHost();
   $('men').innerHTML=l.map((p,i)=>`<li><img src="${net.pics[p.cid]||(p.cid===CID&&okPic(me.pic)?me.pic:PIC[p.face])}" alt=""><div>${esc(p.name)}<small style="display:block;font-weight:600;font-size:14px">Lv ${p.lv} ${rankOf(p.lv)[1]}${p.title?", "+esc(p.title):""}</small></div><span>${p.cid===CID?'You':''}${i===0?(p.cid===CID?', host':'Host'):''}</span></li>`).join('');
@@ -720,7 +721,7 @@ const cfg=Object.assign({mode:'fun',count:2,who:['h','c','c','c'],kind:['boys','
 const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['classic','day'],dice:'classic',board:'day',xp:0,st:{},got:[],title:'',hist:[],pic:'',uid:'',acc:''}),me=Object.assign(blank(),store.get('ludojb-me')||{});
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const VER=32; // raise this and version.json together with every release
+const VER=33; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
@@ -1016,7 +1017,7 @@ $('win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='go'){if(foe==='o')return hostStart();cfg.who=foe==='c'?['h','c','c','c']:['h','h','h','h'];begin();return}
   if(k==='mode')cfg.mode=v;if(k==='count')cfg.count=+v;if(k==='team')cfg.team=!!v;if(k==='kind0')cfg.kind[0]=v;if(k==='kind'){const o=['boys','girls','animals','heroes','mix'];cfg.kind[v]=o[(o.indexOf(cfg.kind[v])+1)%5]}if(k)setup()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.init();fx.tap();buzz(8)}const d=e.target.closest('.dlg');if(!d)return;
-  if(e.target.closest('.x,[data-shut]')){d.hidden=true;if(d.id==='onl')leaveRoom();if(d.id==='win'&&foe==='o')$('onl').hidden=false}});
+  if(e.target.closest('.x,[data-shut]')){d.hidden=true;if(d.id==='log'){wantOnline=false;called=''}if(d.id==='onl')leaveRoom();if(d.id==='win'&&foe==='o')$('onl').hidden=false}});
 $('vsc').onclick=()=>{foe='c';cfg.team=false;setup()};$('vsf').onclick=()=>{foe='h';cfg.team=false;setup()};
 $('cont').onclick=()=>begin(store.get('ludojb-save2'));$('rules').onclick=()=>{$('set').hidden=true;$('how').hidden=false};
 $('gear2').onclick=()=>{drawSet();$('set').hidden=false};
@@ -1066,14 +1067,14 @@ async function upload(){syncT=0;if(!acct||!sync)return;if(playing&&!inMenu&&$('w
 const soon=()=>{if(sync&&!syncT)syncT=setTimeout(upload,Math.max(2500,syncAt+12000-Date.now()))};
 function drawAcc(){$('acc').hidden=!window.FB;$('sin').hidden=!window.FB||!!acct;$('accT').textContent=acct?`Signed in as ${acct.email||acct.displayName||'you'}. ${sync?'Your progress is saved.':'Loading your progress…'}`:'You are playing as a guest. Your progress is only on this phone.';$('accB').textContent=acct?'Sign out':'Sign in';$('accD').hidden=!acct;$('accD').textContent='Delete account'}
 async function onUser(u){
-  acct=u;sync=false;clearTimeout(syncT);syncT=0;drawAcc();if(!u)return;
+  acct=u;sync=false;clearTimeout(syncT);syncT=0;drawAcc();if(!u){if(called&&inMenu&&!wantOnline){wantOnline=true;openLog();lsay('Sign in to join your friend.')}return}
   try{const c=await FB.load(u.uid);if(acct!==u)return;
     if(c){let o={};try{o=JSON.parse(c.data)}catch{}if(c.ban){await FB.out();openLog();lsay('This account is blocked. Please contact the makers of the game.');return}Object.assign(o,{coins:c.coins,xp:c.xp,uid:c.pid,rev:c.rev||0});if(!(me.acc===u.uid&&me.uid===c.pid&&(me.rev||0)===(c.rev||0)&&me.xp>=c.xp&&me.played>=(o.played||0)))setMe(o);me.acc=u.uid}
     else{if(me.acc&&me.acc!==u.uid)setMe({uid:newId()});me.acc=u.uid;if(!me.name&&u.displayName)me.name=u.displayName.split(' ')[0].slice(0,14);
       for(let i=0;;i++)try{await FB.first(u.uid,packMe());break}catch(e){if(e?.code!=='permission-denied'||i>3)throw e;me.uid=newId()}}
     sync=true;syncAt=Date.now();cloud=soon;keepMe()
   }catch(e){console.warn('cloud',e?.code||e);setTimeout(()=>{if(acct===u&&!sync)onUser(u)},20000)}
-  drawAcc();if(inMenu){const open=!$('prof').hidden;menu();if(open)$('me').onclick()}
+  drawAcc();if(inMenu&&!net.room&&!net.hall){const open=!$('prof').hidden;menu();if(open)$('me').onclick();if((wantOnline||called)&&acct&&sync){wantOnline=false;if(!gateWhy())$('vso').onclick()}}
 }
 const LERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email.','auth/invalid-email':'Please check the email.','auth/email-already-in-use':'This email already has an account. Tap Sign in.','auth/weak-password':'Use at least 6 letters or numbers.','auth/popup-blocked':'Your browser blocked the Google window. Allow it and try again.','auth/popup-closed-by-user':'The Google window was closed.','auth/cancelled-popup-request':'','auth/network-request-failed':'No internet. Please try again.','auth/too-many-requests':'Too many tries. Please wait a little.','auth/unauthorized-domain':'This website is not allowed in Firebase yet.'};
 const lsay=t=>$('lerr').textContent=t;
