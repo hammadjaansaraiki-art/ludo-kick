@@ -29,7 +29,6 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <label class="ck"><input id="closed" type="checkbox">Close the game for everybody for now</label></section>
 <section><h2>Message to all players</h2><label>Message<textarea id="note" maxlength="300"></textarea><small>Game ke pehle page par nazar aata hai. Khali chhorne se hat jata hai.</small></label></section>
 <section><h2>Game settings</h2>
-<label>Lucky roll<select id="luck"><option value="0">Off</option><option value="3">After 3 bars (more often)</option><option value="4">After 4 bars (normal)</option><option value="5">After 5 bars</option><option value="6">After 6 bars (rare)</option></select></label>
 <label>Computer level<select id="ai"><option value="auto">Follows the player</option><option value="easy">Always easy</option><option value="hard">Always hard</option></select></label>
 <label>Coins for a win<input id="win" type="number" min="0" max="5000" inputmode="numeric"></label></section>
 <button class="p" id="save">Save all settings</button>
@@ -40,14 +39,14 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 const $=i=>document.getElementById(i);let me=null,cfg={},live=0,mt;
 const say=(t,k)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').hidden=true,5000)};
 const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)say(ok);return r}catch(e){console.warn(e);say({'permission-denied':'Firebase ne ijazat nahi di. Kya naye rules lag chuke hain?','auth/invalid-credential':'Email ya password ghalat hai.','auth/unauthorized-domain':'Yeh website Firebase ke Authorised domains mein nahi hai.','auth/popup-blocked':'Browser ne Google ki window rok di.','auth/popup-closed-by-user':'Google ki window band ho gayi.','failed-precondition':'Firebase ko ek index chahiye. Console mein diya hua link kholo.'}[e.code]||'Kaam nahi hua: '+(e.code||e.message))}finally{if(b)b.disabled=false}};
-const D={min:0,closed:false,days:3,msg:'',luck:4,ai:'auto',win:100},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
+const D={min:0,closed:false,days:3,msg:'',luck:0,ai:'auto',win:100},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
 async function show(){const u=me;$('out').hidden=!u;$('s0').hidden=!!u;$('s1').hidden=$('s2').hidden=true;if(!u)return;$('uid').textContent=u.uid;const ok=await run(null,()=>AD.isAdmin(u.uid));if(me!==u)return;if(!ok){$('s1').hidden=false;return}
   $('s2').hidden=false;fetch('version.json?'+Date.now()).then(r=>r.json()).then(v=>{live=v.v;$('live').textContent=live}).catch(()=>{});
   await run(null,async()=>{cfg={...D,...await AD.config()};fill()});stats()}
-function fill(){for(const k of ['min','days','luck','ai','win'])$(k).value=cfg[k];$('note').value=cfg.msg;$('closed').checked=cfg.closed}
+function fill(){for(const k of ['min','days','ai','win'])$(k).value=cfg[k];$('note').value=cfg.msg;$('closed').checked=cfg.closed}
 async function stats(){const c=await run(null,()=>AD.counts());if(!c)return;$('st').replaceChildren(...['All players','Played today','Played this week','Blocked'].map((t,i)=>{const d=el('div'),b=el('b',c[i]);d.append(b,t);return d}))}
 $('save').onclick=()=>run($('save'),async()=>{const n=(i,a,b)=>{const v=Number($(i).value);if(!Number.isInteger(v)||v<a||v>b){$(i).focus();throw{message:`number ${a} aur ${b} ke darmiyan hona chahiye.`}}return v};
-  const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:+$('luck').value,ai:$('ai').value,win:n('win',0,5000)};
+  const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:0,ai:$('ai').value,win:n('win',0,5000)};
   if(c.min>cfg.min&&!live)throw{message:'website ka version pata nahi chala, dobara koshish karo.'};
   if(c.min>live&&c.min>cfg.min)throw{message:`website par abhi version ${live} hai. Pehle naya version daalo, warna sab players band ho jayenge.`};
   const what=Object.keys(c).filter(k=>c[k]!==cfg[k]).map(k=>`${k}: ${cfg[k]} → ${c[k]}`).join(', ');if(!what){say('Kuch badla nahi.');return}

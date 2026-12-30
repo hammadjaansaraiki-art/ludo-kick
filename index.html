@@ -163,7 +163,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
   <section><ul style="padding-left:20px;margin:0">
-    <li>Roll a 6 to bring a piece out.</li><li>The dice has the same rules for every player and the computer, and nobody is chosen to win. Each player draws from a balanced set of numbers, so no number stays away for long. While all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li><b>Under each name:</b> the circles next to the house show how many pieces are home. The bars next to the star show luck.</li><li><b>Lucky roll:</b> when a rival sends you home, two bars turn yellow. A turn in which none of your pieces on the board can move turns one yellow. When all bars are yellow, your next roll gives two numbers and you choose one.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li>
+    <li>Roll a 6 to bring a piece out.</li><li>The dice is random: every number is equally likely, for every player and the computer. Only while all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li>
   </ul></section><button class="big go" data-shut>Got it</button>
 </div></div>
 <div id="yes" class="dlg" hidden role="dialog" aria-label="Leave the game" style="z-index:8"><div>
@@ -175,8 +175,8 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 #hud{position:fixed;inset:0;pointer-events:none;z-index:4}
 .chip{position:absolute;width:var(--cw);height:var(--sl);overflow:visible;padding:6px 10px;border-radius:16px;color:#fff;font-weight:700;line-height:1.15;border:3px solid #fff8;opacity:.82;transition:transform .2s,opacity .2s}
 .chip{display:flex;align-items:center;gap:6px;padding:2px 8px 2px 4px}.chip img{width:46px;height:46px;border-radius:12px;background:#fff3;object-fit:contain;flex:none}
-.opp .p1,.opp .p2,#hit.rev>div,#lucky.rev>div{rotate:180deg}
-.chip>div:not(.bub){min-width:0;flex:1}.chip b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small{display:block;font-size:13px;font-weight:500;white-space:nowrap}.dots{display:flex;gap:2px;margin-top:3px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}@media(max-width:400px){.chip{gap:5px;padding:2px 4px 2px 3px}.chip img{width:38px;height:38px}.chip b{font-size:14px}}@media(max-width:370px){.chip .ic{width:10px;height:10px}.dots i,.lk i{width:8px}.dots i{height:8px}.chip img{width:32px;height:32px}.chip b{font-size:13px}}
+.opp .p1,.opp .p2,#hit.rev>div{rotate:180deg}
+.chip>div:not(.bub){min-width:0;flex:1}.chip b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small{display:block;font-size:13px;font-weight:500;white-space:nowrap}.dots{display:flex;gap:2px;margin-top:3px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}@media(max-width:400px){.chip{gap:5px;padding:2px 4px 2px 3px}.chip img{width:38px;height:38px}.chip b{font-size:14px}}@media(max-width:370px){.chip .ic{width:10px;height:10px}.dots i{width:8px}.dots i{height:8px}.chip img{width:32px;height:32px}.chip b{font-size:13px}}
 .chip.on{opacity:1;border-color:#fff;box-shadow:0 0 0 4px #ffc53dcc}
 .p0{left:8px;top:var(--bb,80%)}.p1{left:8px;bottom:var(--bt,80%)}.p2{right:8px;bottom:var(--bt,80%)}.p3{right:8px;top:var(--bb,80%)}
 #top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:space-between}
@@ -205,16 +205,13 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 #hud .chip{transition:opacity .2s}
 .pow{position:fixed;z-index:26;width:92px;height:92px;translate:-50% -50%;pointer-events:none;background:radial-gradient(circle,#fff 0 22%,#ffe04a 40%,#ff8a1a 75%);clip-path:polygon(50% 0,59% 19%,77% 6%,76% 27%,100% 26%,83% 43%,100% 58%,79% 62%,86% 86%,65% 75%,54% 100%,43% 77%,22% 92%,24% 68%,0 70%,18% 51%,0 33%,23% 32%,17% 8%,39% 21%);animation:pow .42s ease-out forwards}
 @keyframes pow{0%{transform:rotate(-20deg) scale(.2)}35%{transform:rotate(4deg) scale(1.15);opacity:1}100%{transform:rotate(16deg) scale(1.5);opacity:0}}
-#hit,#lucky{position:absolute;left:0;right:0;bottom:12px;display:grid;justify-items:center;pointer-events:none}
-#hit.rev,#lucky.rev{bottom:auto;top:12px}
-#hit>div,#lucky>div{pointer-events:auto;background:#fff;border:4px solid #0d2f86;border-radius:24px;padding:8px 10px 10px;width:min(94vw,400px);box-shadow:0 8px 24px #0007}
-#hit h3,#lucky h3{margin:0 0 6px;text-align:center;font:400 22px/1.1 "Lilita One","Baloo 2",sans-serif}
-#lucky>div{width:min(80vw,290px)}#lkp{display:grid;grid-template-columns:1fr 1fr;gap:12px}#lkp button{display:grid;place-items:center;padding:12px;background:#ffe9b3;border-color:#ffb400}
-.df{width:76px;height:76px;border-radius:17px;background:#fffdf7;box-shadow:inset 0 0 0 3px #d9d3c4,0 4px 8px #0003;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px}.df i{width:15px;height:15px;border-radius:50%;background:#26150e;place-self:center}.df i.o{visibility:hidden}.df i.r{background:#d3261e;width:24px;height:24px}
-.chip .ic{display:block;flex:none;width:12px;height:12px;background:#ffd23d;clip-path:polygon(50% 0,63% 34%,100% 36%,71% 58%,82% 95%,50% 73%,18% 95%,29% 58%,0 36%,37% 34%)}.chip .hs{background:#fff;clip-path:polygon(50% 0,100% 46%,86% 46%,86% 100%,14% 100%,14% 46%,0 46%)}.dots,.lk{align-items:center}
-.lk{display:flex;gap:2px;margin-top:3px}.lk i{height:6px;width:10px;border-radius:3px;background:#0005}.lk i.f{background:#ffd23d;box-shadow:0 0 0 1px #0003}.lk.full i{animation:lk .6s infinite alternate}@keyframes lk{to{background:#fff}}
+#hit{position:absolute;left:0;right:0;bottom:12px;display:grid;justify-items:center;pointer-events:none}
+#hit.rev{bottom:auto;top:12px}
+#hit>div{pointer-events:auto;background:#fff;border:4px solid #0d2f86;border-radius:24px;padding:8px 10px 10px;width:min(94vw,400px);box-shadow:0 8px 24px #0007}
+#hit h3{margin:0 0 6px;text-align:center;font:400 22px/1.1 "Lilita One","Baloo 2",sans-serif}
+.chip .ic{display:block;flex:none;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,100% 46%,86% 46%,86% 100%,14% 100%,14% 46%,0 46%)}.dots{align-items:center}
 #hit .pick button{background:#ffe9b3;border-color:#ffb400;font-size:18px}
-@media(orientation:landscape){#hit,#hit.rev,#lucky,#lucky.rev{left:auto;right:10px;top:50%;bottom:auto;translate:0 -50%}#hit>div,#lucky>div{width:250px}}
+@media(orientation:landscape){#hit,#hit.rev{left:auto;right:10px;top:50%;bottom:auto;translate:0 -50%}#hit>div{width:250px}}
 #end{position:fixed;inset:0;display:grid;place-content:end center;padding:20px;z-index:6}
 #end>div{background:var(--cream);border:6px solid var(--wood);border-radius:26px;padding:16px 20px;width:min(90vw,360px);display:grid;gap:8px}
 #end h2{margin:0;font:400 32px/1.05 "Lilita One","Baloo 2",sans-serif;text-align:center}
@@ -230,7 +227,6 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <div id="say" role="status"></div>
   <div id="phr" hidden></div>
   <div id="hit" hidden role="dialog" aria-label="Choose your hit"><div><h3>Choose your hit!</h3><div class="pick"><button data-h="0"><img id="h0" alt="">Kick</button><button data-h="1"><img id="h1" alt="">Punch</button><button data-h="2"><img id="h2" alt="">Headbutt</button></div></div></div>
-  <div id="lucky" hidden role="dialog" aria-label="Lucky roll"><div><h3>Lucky roll! Choose one</h3><div class="pick" id="lkp"></div></div></div>
   <div id="talk" hidden><button id="chat">Chat</button><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button></div>
 </div>
 <div id="ach" role="status"></div>
@@ -652,14 +648,14 @@ const seatOf=cid=>net.on?net.map.findIndex(m=>m&&m.cid===cid):-1;
 function hostStart(){
   const l=lobby().slice(0,4);if(cfg.count<l.length)cfg.count=l.length;const o=cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,2,1,3],map=[null,null,null,null];
   l.forEach((p,i)=>map[o[i]]={cid:p.cid,name:p.name,face:p.face,lv:p.lv});
-  net.start={g:Math.random().toString(36).slice(2,8),mode:cfg.mode,count:cfg.count,team:!!cfg.team&&cfg.count==4,wall:set.wall,luck:APP.luck,map};onStart(net.start);sendStart();
+  net.start={g:Math.random().toString(36).slice(2,8),mode:cfg.mode,count:cfg.count,team:!!cfg.team&&cfg.count==4,wall:set.wall,map};onStart(net.start);sendStart();
 }
 const sendStart=()=>net.start&&send('start',net.start);
 function onStart(d){
   if(!d||typeof d.g!=='string'||d.g===net.g||!Array.isArray(d.map)||![2,3,4].includes(d.count))return;
   Object.assign(net,{on:true,g:d.g,start:d,log:[],i:0,wait:null,map:[0,1,2,3].map(i=>d.map[i]&&{cid:String(d.map[i].cid),name:String(d.map[i].name||'Player'),face:d.map[i].face,lv:clamp(d.map[i].lv|0,1,999)})});
   net.seat=net.map.findIndex(m=>m&&m.cid===CID);
-  Object.assign(cfg,{mode:d.mode==='normal'?'normal':'fun',count:d.count,team:!!d.team,wall:!!d.wall,luck:clamp(d.luck|0,0,8)});
+  Object.assign(cfg,{mode:d.mode==='normal'?'normal':'fun',count:d.count,team:!!d.team,wall:!!d.wall});
   cfg.who=net.map.map(m=>m?'h':'c');cfg.kind=net.map.map(m=>m?String(m.face).replace(/\d/,''):'mix');
   net.room.presence({n:0,g:net.g});$('win').hidden=true;begin();if(net.seat<0)say('You are watching this game');
 }
@@ -724,8 +720,8 @@ const cfg=Object.assign({mode:'fun',count:2,who:['h','c','c','c'],kind:['boys','
 const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['classic','day'],dice:'classic',board:'day',xp:0,st:{},got:[],title:'',hist:[],pic:'',uid:'',acc:''}),me=Object.assign(blank(),store.get('ludojb-me')||{});
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const VER=31; // raise this and version.json together with every release
-const APP=Object.assign({min:0,closed:false,days:3,msg:'',luck:4,ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
+const VER=32; // raise this and version.json together with every release
+const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
 const fun=()=>cfg.mode==='fun';
@@ -811,7 +807,6 @@ async function leaveYard(p){
   await tw(.16);p.pose='cheer';p.yaw=0;fx.giggle(p);await tw(.75);
 }
 async function kick(p,vic,dest){
-  vic.forEach(v=>lucky(v.pl,2));if(FULL()&&!me.tip&&vic.some(v=>v.pl===mySeat())){me.tip=1;keepMe();say('Sent home? Your luck bars fill up. When all are yellow, you roll two numbers and choose one!')}
   if(!fun()){fx.kick();if(p.pl===mySeat()){pay(5*vic.length,p);bump('caps',vic.length)}await hop(p,dest,.18,.7);dust(dest.x,G,dest.z,8);
     await Promise.all(vic.map(async(v,i)=>{v.busy=true;v.gs=1.25;await tw(i*.12+.01);v.step=-1;slots();await hop(v,v.at,.75,3.5,1);v.busy=false;fx.land()}));return}
   // every capture lets the player pick the move
@@ -906,26 +901,18 @@ const bar=L=>`<span class="xp"><i style="width:${Math.round(L.in/L.of*100)}%"></
 const picOf=p=>photoOf(p)||PIC[(fun()?cfg.kind[p]:'pawn')+p],bubs={};
 function hud(){
   [...$('slots').children].forEach((b,v)=>b.classList.toggle('off',!seats().some(p=>vis(p)===v)));
-  const lw=wait?.k==='luck';$('lucky').hidden=!lw;if(lw){$('lucky').className=sd(turn)<0?'rev':'';$('lkp').innerHTML=wait.o.map((n,i)=>`<button data-l="${i}" aria-label="${n}"><span class="df">${[0,1,2,3,4,5,6,7,8].map(k=>`<i class="${n===1?(k===4?'r':'o'):({2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]})[n].includes(k)?'':'o'}"></i>`).join('')}</span></button>`).join('')}
   const hw=wait?.k==='hit';$('hit').hidden=!hw;if(hw)$('hit').className=sd(turn)<0?'rev':'';
   for(const p of seats()){const e=$('chip'+p);if(!e)continue;const h=pieces.filter(q=>q.pl===p&&q.step===HOME).length,j=pieces.filter(q=>q.pl===p&&q.step<0).length,r=ranks.indexOf(p),gone=net.on&&net.map[p]&&!present(net.map[p].cid);e.classList.toggle('on',p===turn&&playing);{const b=$('slots').children[vis(p)];b.classList.toggle('on',p===turn&&playing);b.style.setProperty('--c',css(TEAM[p].c))}
-    e.innerHTML=`<img src="${picOf(p)}" alt=""><div><b>${esc(nameOf(p).replace(/^Bot /,''))}</b><small>${r>=0?'Finished':gone?'Away':`<span class="dots" role="img" aria-label="${h} of 4 home"><b class="ic hs"></b>${'<i class="f"></i>'.repeat(h)+'<i></i>'.repeat(4-h)}</span>${FULL()?`<span class="lk${luck[p]>=FULL()?' full':''}" role="img" aria-label="Luck ${luck[p]} of ${FULL()}"><b class="ic"></b>${'<i class="f"></i>'.repeat(luck[p])+'<i></i>'.repeat(Math.max(0,FULL()-luck[p]))}</span>`:''}`}</small></div>${bubs[p]?`<div class="bub">${esc(bubs[p])}</div>`:''}`}
+    e.innerHTML=`<img src="${picOf(p)}" alt=""><div><b>${esc(nameOf(p).replace(/^Bot /,''))}</b><small>${r>=0?'Finished':gone?'Away':`<span class="dots" role="img" aria-label="${h} of 4 home"><b class="ic hs"></b>${'<i class="f"></i>'.repeat(h)+'<i></i>'.repeat(4-h)}</span>`}</small></div>${bubs[p]?`<div class="bub">${esc(bubs[p])}</div>`:''}`}
 }
 function bubble(p,t,ms=3200){bubs[p]=t;hud();setTimeout(()=>{if(bubs[p]===t){delete bubs[p];hud()}},ms)}
 const rollValue=()=>{const a=new Uint32Array(1);do crypto.getRandomValues(a);while(a[0]>=4294967292);return a[0]%6+1}; // a fair dice
-/* The dice. The same open rules for every player and every bot; it never knows or cares who should win.
-   1. Balanced: every player draws from an own set of twelve numbers, two of each, and gets a new set after nine. So no number stays away for long.
-   2. First 6: while all your pieces wait at home, each miss raises the chance of a 6, and the sixth try is always a 6.
-   3. Lucky roll: being sent home fills two bars, a turn without a move while a piece is out fills one. Waiting at home fills none, rule 2 helps there. When the bars are full you roll two numbers and choose one. */
-const HELP=[1/6,1/6,1/4,2/5,3/5,1],dry=[0,0,0,0],luck=[0,0,0,0],deck=[[],[],[],[]],drawn=[0,0,0,0],FULL=()=>cfg.luck??4;
-const freshDice=o=>{for(let p=0;p<4;p++){dry[p]=o?.dry?.[p]||0;luck[p]=o?.luck?.[p]||0;drawn[p]=o?.drawn?.[p]||0;deck[p]=o?.deck?.[p]?.length===6?[...o.deck[p]]:[2,2,2,2,2,2]}};
-const rand=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32};
+/* A plain fair dice: 1 to 6, each as likely as the others, for every player and every bot.
+   One help, the same for all: while all your pieces wait at home, each miss makes a 6 more likely, and the sixth try is always a 6. */
+const HELP=[1/6,1/6,1/4,2/5,3/5,1],dry=[0,0,0,0];
 const stuck=pl=>pieces.filter(p=>p.pl===pl).every(p=>p.step<0||p.step===HOME);
-const draw=(pl,no)=>{const d=deck[pl].map((n,i)=>i+1===no?0:n),t=d.reduce((a,b)=>a+b);if(!t){let v;do v=rollValue();while(v===no);return v}let q=rand()*t,i=0;while((q-=d[i])>=0)i++;return i+1};
-function rollFor(pl,no){const m=dry[pl],c=no===6?0:stuck(pl)?HELP[Math.min(m,5)]:m>=9&&pieces.some(p=>p.pl===pl&&p.step<0)?1/3:0;
-  if(!c)return draw(pl,no);if(rand()<c)return 6;let v,k=0;do v=draw(pl,no);while(v===6&&k++<40);return v===6?(no===1?2:1):v}
-const took=(pl,n)=>{if(deck[pl][n-1])deck[pl][n-1]--;if(++drawn[pl]>=9){deck[pl]=[2,2,2,2,2,2];drawn[pl]=0}dry[pl]=n===6?0:dry[pl]+1};
-const lucky=(pl,n)=>{if(FULL())luck[pl]=Math.min(FULL(),luck[pl]+n)};
+const rand=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/2**32};
+function rollFor(pl){if(!stuck(pl))return rollValue();if(rand()<HELP[Math.min(dry[pl],5)])return 6;let v;do v=rollValue();while(v===6);return v}
 let rolling=false;
 async function throwDice(n){
   rolling=true;diceSpot();
@@ -937,24 +924,20 @@ async function throwDice(n){
     dice.position.set(spot.x+dx*up,lerp(y0,MID,Math.min(1,k*6))+4.6*up+2.4*b,spot.z+dz*up)});toss=0;rolling=false;
   dice.quaternion.copy(q1);dice.position.copy(spot);
 }
-async function turnDice(n){const a=dice.quaternion.clone(),b=qFor(n,rnd(-.35,.35));rolling=true;await tw(.28,k=>dice.quaternion.copy(a).slerp(b,k),io);rolling=false}
 const ask=(k,o)=>new Promise(res=>{wait={k,o,res};hud()});
 const answer=v=>{const w=wait;wait=null;hud();w.res(v)};
-function save(){if(net.on)return;store.set('ludojb-save2',playing?{cfg,turn,ranks,order,st:pieces.map(p=>[p.pl,p.i,p.step,p.order]),dc:{dry,luck,deck,drawn}}:null)}
+function save(){if(net.on)return;store.set('ludojb-save2',playing?{cfg,turn,ranks,order,st:pieces.map(p=>[p.pl,p.i,p.step,p.order]),dry}:null)}
 async function loop(){
   let sixes=0;
   while(true){
     const pl=turn,cpu=cfg.who[pl]==='c';focus=null;hud();save();
     if(pl===mySeat()||!net.on&&!cpu)fx.turn();
-    const roll=()=>window.__force?.shift()??rollFor(pl);let n=await decide(pl,roll,async()=>{if(cpu)await tw(.35);else await ask('roll');return roll()}),full=FULL()&&luck[pl]>=FULL();
-    if(full){luck[pl]=0;const two=()=>window.__force?.shift()??rollFor(pl,n),m=await decide(pl,two,async()=>two());await throwDice(n);fx.star();
-      const bot=()=>best(pl,m).s>best(pl,n).s?1:0,k=await decide(pl,bot,async()=>{if(cpu){await tw(.7);return bot()}return(await ask('luck',[n,m]))===1?1:0});if(k===1){n=m;fx.tok();await turnDice(n)}}
-    else await throwDice(n);took(pl,n);if(n===6&&pl===mySeat())bump('six');sixes=n===6?sixes+1:0;
+    const roll=()=>window.__force?.shift()??rollFor(pl),n=await decide(pl,roll,async()=>{if(cpu)await tw(.35);else await ask('roll');return roll()});dry[pl]=n===6?0:dry[pl]+1;await throwDice(n);if(n===6&&pl===mySeat())bump('six');sixes=n===6?sixes+1:0;
     let extra=n===6;
     if(sixes===3){fx.no();await tw(.9);extra=false}
     else{
       const o=options(pl,n);
-      if(!o.length){if(!stuck(pl))lucky(pl,1);hud();fx.no();await tw(.75)}
+      if(!o.length){fx.no();await tw(.75)}
       else{
         let p=o[0];
         if(o.length>1){const bot=()=>think(pl,n,o).i,i=await decide(pl,bot,async()=>{if(cpu){await tw(.3);return bot()}const q=await ask('pick',o);fx.tap();return q.i});p=o.find(q=>q.i===i)||o[0]}else if(cpu)await tw(.25)
@@ -983,8 +966,8 @@ function finish(){
 function begin(sv){
   if(gate())return;
   tweens=[];slow=1;veil.on=0;wait=null;focus=null;ranks=[];order=0;turn=0;gain=0;began=Date.now();
-  if(sv)Object.assign(cfg,sv.cfg);else if(!net.on){cfg.wall=set.wall;cfg.luck=APP.luck}
-  freshDice(sv?.dc);build();rolling=false;shown=-1;$('say').style.opacity=0;$('say').textContent='';sayT=0;if(sv){turn=sv.turn;ranks=sv.ranks;order=sv.order;for(const [pl,i,s,o] of sv.st){const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=o;if(s>=0){p.pose=s===HOME?'cheer':'idle';mood(p,'happy')}}slots();pieces.forEach(p=>{p.root.position.copy(p.at)})}
+  if(sv)Object.assign(cfg,sv.cfg);else if(!net.on)cfg.wall=set.wall
+  for(let i=0;i<4;i++)dry[i]=sv?.dry?.[i]||0;build();rolling=false;shown=-1;$('say').style.opacity=0;$('say').textContent='';sayT=0;if(sv){turn=sv.turn;ranks=sv.ranks;order=sv.order;for(const [pl,i,s,o] of sv.st){const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=o;if(s>=0){p.pose=s===HOME?'cheer':'idle';mood(p,'happy')}}slots();pieces.forEach(p=>{p.root.position.copy(p.at)})}
   if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('phr').hidden=true;
   $('chips').innerHTML=seats().map(p=>`<div class="chip p${vis(p)}" id="chip${p}" style="background:${css(new T.Color(TEAM[p].c).multiplyScalar(p===2?.62:.8).getHex())}"></div>`).join('');
   $('pairs').hidden=!(cfg.team&&cfg.count==4);if(!$('pairs').hidden)say(mySeat()>=0?`Your partner is ${TEAM[(mySeat()+2)%4].n}. Partners never kick each other.`:'Red and Yellow against Green and Blue');
@@ -1072,7 +1055,7 @@ const gateWhy=()=>!WEB?'':APP.min>VER?'update':APP.closed?'closed':APP.days>0&&(
 function gate(){const w=gateWhy();$('gate').hidden=!w;if(!w)return false;
   const again=w==='update'&&location.search.startsWith('?v='+APP.min);
   [$('gt').textContent,$('gp').textContent,$('gb').textContent]={update:['New version ready',again?'The new version is still on its way to you. Please try again in a few minutes.':'Update the game to keep playing. Your coins and level stay safe.',again?'Try again':'Update now'],closed:['Back soon',APP.msg||'We are making the game better. Please come back in a little while.','Try again'],net:['Connect to the internet','Please go online for a moment so the game can look for updates. After that you can play without internet again.','Try again']}[w];return true}
-async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('luck',0,8);n('win',0,5000);APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
+async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('win',0,5000);APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
 function notice(){$('news').hidden=!APP.msg||APP.seen===APP.msg;$('news').textContent=APP.msg}
 $('news').onclick=()=>{APP.seen=APP.msg;store.set('ludojb-app',APP);notice()};
 $('gb').onclick=async()=>{const w=gateWhy();if(w==='update'){location.replace(location.pathname+'?v='+APP.min+(location.search.startsWith('?v='+APP.min)?'&t='+Date.now():''));return}$('gb').textContent='Checking…';if(window.FB)await readApp();gate()};
@@ -1122,7 +1105,7 @@ addEventListener('pointerup',e=>{const d=down;down=null;if(d&&!d.m&&set.tilt)tap
 let push=0; // the dice sinks under the finger, then springs back
 function ripple(x,y,c){const e=document.createElement('i');e.className='rip';e.style.cssText=`left:${x}px;top:${y}px;border-color:${c}`;document.body.append(e);setTimeout(()=>e.remove(),450)}
 function tapAt(x,y){
-  if(!wait||wait.k==='hit'||wait.k==='luck')return;const px=o=>{const q=o.clone().project(cam);return Math.hypot((q.x+1)/2*innerWidth-x,(1-q.y)/2*innerHeight-y)};S.init();
+  if(!wait||wait.k==='hit')return;const px=o=>{const q=o.clone().project(cam);return Math.hypot((q.x+1)/2*innerWidth-x,(1-q.y)/2*innerHeight-y)};S.init();
   if(wait.k==='roll'){ // only the box or the name plate of the player whose turn it is
     const on=(e,g)=>{const q=e?.getBoundingClientRect();return q&&x>q.left-g&&x<q.right+g&&y>q.top-g&&y<q.bottom+g};
     if(on($('slots').children[vis(turn)],4)||on($('chip'+turn),2)){push=1;buzz(22);play('tok',.7);ripple(x,y,css(TEAM[turn].c));answer()}return}
@@ -1132,7 +1115,6 @@ function tapAt(x,y){
   if(b&&pieces.some(q=>!wait.o.includes(q)&&!(q.pl===b.pl&&q.step===b.step)&&spotOf(q)<bd-cell*.3))b=null;
   if(b){b.poke=1;buzz(16);ripple(x,y,css(TEAM[b.pl].c));answer(b)}
 }
-$('lkp').onclick=e=>{const b=e.target.closest('button');if(b&&wait?.k==='luck'){buzz(18);answer(+b.dataset.l)}};
 addEventListener('keydown',e=>{if(e.code==='Space'&&wait?.k==='roll'&&$('set').hidden){e.preventDefault();answer()}});
 addEventListener('resize',()=>{if(!inMenu)fit()});
 document.addEventListener('visibilitychange',()=>{if(S.ctx)document.hidden?S.ctx.suspend():S.ctx.resume()});
@@ -1173,7 +1155,7 @@ requestAnimationFrame(t=>{prev=t;frame(t)});
   let n=0,over=false;const all=Object.values(S.raw),el=$('load'),bar=$('bar').firstChild,end=()=>{if(over)return;over=true;bar.style.transition='transform .3s';bar.style.transform='scaleX(1)';setTimeout(()=>{el.style.opacity=0;setTimeout(()=>el.remove(),480)},Math.max(350,3000-(performance.now()-self.loadT)))};
   all.forEach(q=>q.then(()=>{n++;if(!over){bar.style.transition='transform .3s';bar.style.transform=`scaleX(${.55+.45*n/all.length})`}if(n===all.length)end()}));setTimeout(end,9000);
 }
-window.__ludo={get T(){return T},scene,cam,CLIP,get net(){return net},rush,get audio(){return Object.keys(S.buf).length+'/'+SFX.length+' '+(S.ctx&&S.ctx.state)},get pieces(){return pieces},get wait(){return wait},rollFor,took,dry,luck,deck,freshDice,get turn(){return turn},get ranks(){return ranks},TRACK,answer:v=>answer(v),step,cfg,begin,setPos(l){l.forEach(([pl,i,s])=>{const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=++order;p.pose='idle'})}};
+window.__ludo={get T(){return T},scene,cam,CLIP,get net(){return net},rush,get audio(){return Object.keys(S.buf).length+'/'+SFX.length+' '+(S.ctx&&S.ctx.state)},get pieces(){return pieces},get wait(){return wait},rollFor,dry,get turn(){return turn},get ranks(){return ranks},TRACK,answer:v=>answer(v),step,cfg,begin,setPos(l){l.forEach(([pl,i,s])=>{const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=++order;p.pose='idle'})}};
 })();
 </script>
 </body>
