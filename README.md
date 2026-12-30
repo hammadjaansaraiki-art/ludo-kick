@@ -9,3 +9,7 @@ A Ludo game with classic pieces and a Fun mode with little people and animals.
 Character bodies and animations: KayKit Adventurers by Kay Lousberg (CC0).
 
 The Android app is built by GitHub (Actions, "Android app") from the folder `app`. The signed APK is under Releases.
+
+## Copyright
+
+© 2026 Ludo Kick. All rights reserved. Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences. See `LICENSE`.

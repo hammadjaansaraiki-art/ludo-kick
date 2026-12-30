@@ -1,0 +1,14 @@
+Copyright (c) 2026 Ludo Kick. All rights reserved.
+
+Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences.
+
+This repository is public only so that the game can be served. No licence to use,
+copy, change or distribute its contents is given.
+
+Third-party parts and their licences:
+- Character bodies and animations: KayKit Adventurers by Kay Lousberg (CC0)
+- Sound effects: CC0 recordings
+- three.js (MIT)
+- Baloo 2 font (SIL Open Font License)
+- Firebase JavaScript SDK (Apache 2.0)
+- Capacitor (MIT)

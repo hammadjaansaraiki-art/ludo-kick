@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- (c) 2026 Ludo Kick. All rights reserved. Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -170,7 +171,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="how" class="dlg" hidden role="dialog" aria-label="Rules"><div>
   <header><h2>Rules</h2><button class="x" aria-label="Close">X</button></header>
   <section><ul style="padding-left:20px;margin:0">
-    <li>Roll a 6 to bring a piece out.</li><li>The dice is random: every number is equally likely, for every player and the computer. Only while all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li>
+    <li>Roll a 6 to bring a piece out.</li><li>The dice is random: every number is equally likely, for every player and the computer. Only while all your pieces are at home, a 6 gets more likely with every try, and the sixth try is always a 6.</li><li>The computer plays more carefully when you win and more carelessly when you lose. Its dice are the same as yours.</li><li>A 6 gives another roll. Three 6s in a row lose the turn.</li><li>Land on a rival to send them back, and roll again.</li><li>Star squares are safe for everyone.</li><li>You can always pass rivals, even when two or three stand together. Land on them and they all go back home.</li><li>You need the exact number to reach home. Each piece that gets home gives another roll.</li><li>First to bring all four home wins. In 2 vs 2, both partners must finish, and partners never send each other back.</li><li id="copyr"><b>© 2026 Ludo Kick. All rights reserved.</b> Copying, modifying, re-uploading or selling this game, its code, name, logo, art or sounds without written permission is prohibited. Violations will be reported to Google Play and may lead to legal action. Third-party assets remain under their own licences.</li>
   </ul></section><button class="big go" data-shut>Got it</button>
 </div></div>
 <div id="yes" class="dlg" hidden role="dialog" aria-label="Leave the game" style="z-index:8"><div>
@@ -729,7 +730,7 @@ const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['cla
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=35; // raise this and version.json together with every release
+const VER=36; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
