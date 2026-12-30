@@ -7,8 +7,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="preload" as="image" href="img/loading.jpg" media="(orientation:portrait)" fetchpriority="high">
 <link rel="preload" as="image" href="img/loading-wide.jpg" media="(orientation:landscape)" fetchpriority="high">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Lilita+One&display=swap">
 <style>
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Lilita One";font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
 :root{--ink:#12275a;--cream:#fff;--wood:#0d2f86;--gold:#ffc21a;--go:#27a844}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f3a9f radial-gradient(circle at 50% 42%,#4b97fb 0,#1f62de 45%,#0f3a9f 100%) fixed;color:var(--ink);color-scheme:light;font:500 16px/1.3 "Baloo 2",system-ui,sans-serif;user-select:none;-webkit-user-select:none}
@@ -144,7 +147,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="gate" class="dlg" hidden role="alertdialog" aria-labelledby="gt" style="z-index:9"><div><header><h2 id="gt"></h2></header><section><p id="gp" style="margin:4px 0 0;font-size:18px"></p></section><button class="big go" id="gb"></button></div></div>
 <div id="log" class="dlg" hidden role="dialog" aria-label="Sign in"><div>
   <header><h2>Sign in</h2><button class="x" aria-label="Close">X</button></header>
-  <section><p style="margin:0 0 10px">Your coins, level, prizes and past games are saved to your account, so you keep them on a new phone.</p><button class="alt" id="lgo" style="width:100%;min-height:56px;font-size:19px">Continue with Google</button></section>
+  <section><p style="margin:0 0 10px">Your coins, level, prizes and past games are saved to your account, so you keep them on a new phone. We also keep your email address, only to help you with your account.</p><button class="alt" id="lgo" style="width:100%;min-height:56px;font-size:19px">Continue with Google</button></section>
   <form id="lform"><section><h3>Or use your email</h3><input id="lem" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required style="margin-bottom:8px"><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" minlength="6" required></section>
   <p id="lerr" role="status" style="margin:8px 14px 0;font-weight:700"></p>
   <button class="big go" id="lin" type="submit">Sign in</button></form>
@@ -233,7 +236,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 <div id="set" hidden role="dialog" aria-label="Settings"><div><h2>Settings</h2><div id="opts" style="display:grid;gap:8px"></div><button class="alt" id="rules">How to play</button><button class="big" id="setok">Done</button></div></div>
 <div id="end" hidden><div><h2 id="wt"></h2><ol id="wl"></ol><p id="wc" style="margin:0;text-align:center;font-weight:800;color:#a86a00"></p><button class="big" id="again">Play again</button><button class="alt" id="tomenu">Menu</button></div></div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script src="lib/gltf.js"></script>
 <script>
 (async()=>{
@@ -638,7 +641,7 @@ async function seek(n){
 function stopSeek(){clearInterval(seekT);net.hall?.leave?.();net.hall=null;$('o3').hidden=true}
 let autoT=0;function autoGo(){if(!net.auto||net.on)return;const full=lobby().length>=net.auto;if(autoT&&!full)return;clearTimeout(autoT);const go=()=>{autoT=0;if(net.auto&&!net.on&&net.room&&amHost()){cfg.count=net.auto;cfg.mode='fun';cfg.team=false;hostStart()}};if(full)autoT=setTimeout(go,900);else autoT=setTimeout(go,7000)}
 $('om2').onclick=()=>seek(2);$('om4').onclick=()=>seek(4);
-$('oinv').onclick=()=>{const c=$('code').textContent;const t=WEB?`Play Ludo Kick with me! Tap to join my room ${c}: ${location.origin+location.pathname}?room=${c}`:`Play Ludo Kick with me! Open the game, tap Play online and type this room code: ${c}`;if(WEB&&navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,$('oinv'),'Room code '+c)};
+$('oinv').onclick=()=>{const c=$('code').textContent;const t=WEB?`Play Ludo Kick with me! Tap to join my room ${c}: ${SITE}?room=${c}`:`Play Ludo Kick with me! Open the game, tap Play online and type this room code: ${c}`;if(window.LK)LK.share(t);else if(WEB&&navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,$('oinv'),'Room code '+c)};
 function drawLobby(){
   if(!net.room||net.on)return;const l=lobby(),h=amHost();
   $('men').innerHTML=l.map((p,i)=>`<li><img src="${net.pics[p.cid]||(p.cid===CID&&okPic(me.pic)?me.pic:PIC[p.face])}" alt=""><div>${esc(p.name)}<small style="display:block;font-weight:600;font-size:14px">Lv ${p.lv} ${rankOf(p.lv)[1]}${p.title?", "+esc(p.title):""}</small></div><span>${p.cid===CID?'You':''}${i===0?(p.cid===CID?', host':'Host'):''}</span></li>`).join('');
@@ -721,7 +724,8 @@ const cfg=Object.assign({mode:'fun',count:2,who:['h','c','c','c'],kind:['boys','
 const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['classic','day'],dice:'classic',board:'day',xp:0,st:{},got:[],title:'',hist:[],pic:'',uid:'',acc:''}),me=Object.assign(blank(),store.get('ludojb-me')||{});
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const VER=33; // raise this and version.json together with every release
+const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
+const VER=34; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
@@ -1059,7 +1063,7 @@ function gate(){const w=gateWhy();$('gate').hidden=!w;if(!w)return false;
 async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('win',0,5000);APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
 function notice(){$('news').hidden=!APP.msg||APP.seen===APP.msg;$('news').textContent=APP.msg}
 $('news').onclick=()=>{APP.seen=APP.msg;store.set('ludojb-app',APP);notice()};
-$('gb').onclick=async()=>{const w=gateWhy();if(w==='update'){location.replace(location.pathname+'?v='+APP.min+(location.search.startsWith('?v='+APP.min)?'&t='+Date.now():''));return}$('gb').textContent='Checking…';if(window.FB)await readApp();gate()};
+$('gb').onclick=async()=>{const w=gateWhy();if(w==='update'){if(window.LK){location.href=APK;return}location.replace(location.pathname+'?v='+APP.min+(location.search.startsWith('?v='+APP.min)?'&t='+Date.now():''));return}$('gb').textContent='Checking…';if(window.FB)await readApp();gate()};
 setInterval(()=>{if(window.FB&&!document.hidden)readApp()},6e5);document.addEventListener('visibilitychange',()=>{if(window.FB&&!document.hidden&&Date.now()-APP.at>6e4)readApp()});
 const packMe=()=>({pid:me.uid,rev:me.rev||0,name:String(me.name||'').slice(0,14),coins:Math.max(0,Math.round(me.coins)||0),xp:Math.max(0,Math.round(me.xp)||0),data:JSON.stringify(me)});
 const setMe=o=>{for(const k in me)delete me[k];Object.assign(me,blank(),o)};
@@ -1072,7 +1076,7 @@ async function onUser(u){
     if(c){let o={};try{o=JSON.parse(c.data)}catch{}if(c.ban){await FB.out();openLog();lsay('This account is blocked. Please contact the makers of the game.');return}Object.assign(o,{coins:c.coins,xp:c.xp,uid:c.pid,rev:c.rev||0});if(!(me.acc===u.uid&&me.uid===c.pid&&(me.rev||0)===(c.rev||0)&&me.xp>=c.xp&&me.played>=(o.played||0)))setMe(o);me.acc=u.uid}
     else{if(me.acc&&me.acc!==u.uid)setMe({uid:newId()});me.acc=u.uid;if(!me.name&&u.displayName)me.name=u.displayName.split(' ')[0].slice(0,14);
       for(let i=0;;i++)try{await FB.first(u.uid,packMe());break}catch(e){if(e?.code!=='permission-denied'||i>3)throw e;me.uid=newId()}}
-    sync=true;syncAt=Date.now();cloud=soon;keepMe()
+    sync=true;syncAt=Date.now();cloud=soon;keepMe();{const m=(u.email||'').toLowerCase(),k=u.uid+m;if(m&&store.get('ludojb-mail')!==k)FB.contact(u.uid,m).then(()=>store.set('ludojb-mail',k),()=>{})}
   }catch(e){console.warn('cloud',e?.code||e);setTimeout(()=>{if(acct===u&&!sync)onUser(u)},20000)}
   drawAcc();if(inMenu&&!net.room&&!net.hall){const open=!$('prof').hidden;menu();if(open)$('me').onclick();if((wantOnline||called)&&acct&&sync){wantOnline=false;if(!gateWhy())$('vso').onclick()}}
 }
@@ -1086,7 +1090,7 @@ $('lnew').onclick=()=>{if($('lform').reportValidity())logTry(()=>FB.join($('lem'
 $('lfor').onclick=async()=>{if(!$('lem').reportValidity())return;try{await FB.forgot($('lem').value.trim());lsay('If this email has an account, a link is on its way.')}catch(e){lsay(LERR[e?.code]??'That did not work. Please try again.')}};
 $('accB').onclick=async()=>{if(!acct){openLog();return}
   if(sync){clearTimeout(syncT);syncT=0;try{await FB.save(acct.uid,packMe())}catch{if(Date.now()-syncAt<9000){$('accB').textContent='Saving…';await new Promise(r=>setTimeout(r,9000));try{await FB.save(acct.uid,packMe())}catch{}}}}
-  cloud=null;await FB.out();setMe({uid:newId()});keepMe();menu();drawAcc()};
+  cloud=null;await FB.out();window.LK?.out();setMe({uid:newId()});keepMe();menu();drawAcc()};
 $('accD').onclick=async()=>{if($('accD').textContent==='Delete account'){$('accD').textContent='Tap again to delete everything for ever';return}
   try{const u=acct.uid,p=me.uid;sync=false;await FB.remove(u,p);cloud=null;setMe({uid:newId()});keepMe();menu();drawAcc()}catch(e){sync=true;$('accT').textContent=e?.code==='auth/requires-recent-login'?'To delete the account, sign out, sign in again and then delete it.':'Could not delete the account. Please try again.'}};
 if(WEB&&!APP.at){APP.at=Date.now();store.set('ludojb-app',APP)}
@@ -1119,6 +1123,10 @@ function tapAt(x,y){
 addEventListener('keydown',e=>{if(e.code==='Space'&&wait?.k==='roll'&&$('set').hidden){e.preventDefault();answer()}});
 addEventListener('resize',()=>{if(!inMenu)fit()});
 document.addEventListener('visibilitychange',()=>{if(S.ctx)document.hidden?S.ctx.suspend():S.ctx.resume()});
+
+// the phone's Back button in the app: close what is open, then ask to leave the game; false lets the app go to the background
+window.goBack=()=>{const c=e=>{e?.click();return!!e};if(!$('set').hidden){$('set').hidden=true;return true}if(!$('end').hidden)return c($('tomenu'));
+  const d=[...document.querySelectorAll('.dlg')].filter(e=>!e.hidden&&e.id!=='gate').pop();if(d)return c(d.querySelector('.x,[data-shut]'));if(!inMenu)return c($('home'));return false};
 
 /* ================= FRAME ================= */
 let prev=performance.now(),acc=0,cnt=0;

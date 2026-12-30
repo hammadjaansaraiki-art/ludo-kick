@@ -57,6 +57,16 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data.pid == pid;
       allow delete: if request.auth != null && resource.data.uid == request.auth.uid;
     }
+    // Only the player and the admins can see an email address. It must be the one the player signed in with.
+    match /contacts/{uid} {
+      allow read: if mine(uid) || admin();
+      allow create, update: if mine(uid)
+        && request.resource.data.keys().hasOnly(['email', 'at'])
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email.lower()
+        && request.resource.data.at == request.time;
+      allow delete: if mine(uid);
+    }
     match /admins/{uid} {
       allow get: if mine(uid);
     }

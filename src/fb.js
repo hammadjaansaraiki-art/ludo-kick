@@ -1,7 +1,7 @@
 // Firebase for Ludo Kick: sign in and cloud save. The keys below are public by design; the rules in firestore.rules protect the data.
 import {initializeApp} from 'firebase/app';
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut,deleteUser} from 'firebase/auth';
-import {getFirestore,doc,getDoc,writeBatch,setDoc,serverTimestamp} from 'firebase/firestore/lite';
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithCredential,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut,deleteUser} from 'firebase/auth';
+import {getFirestore,doc,getDoc,deleteDoc,writeBatch,setDoc,serverTimestamp} from 'firebase/firestore/lite';
 import {getDatabase,ref,child,push,set,get,remove,onValue,onChildAdded,onChildChanged,onChildRemoved,onDisconnect,serverTimestamp as now,goOnline,goOffline} from 'firebase/database';
 const app=initializeApp(__CONFIG__),auth=getAuth(app),db=getFirestore(app),g=new GoogleAuthProvider();g.setCustomParameters({prompt:'select_account'});
 const user=u=>doc(db,'users',u),id=p=>doc(db,'ids',p),row=d=>({pid:d.pid,name:d.name,coins:d.coins,xp:d.xp,data:d.data,rev:d.rev,ban:false,at:serverTimestamp()});
@@ -28,10 +28,11 @@ async function join(name){
 window.FB={
   room:{join},
   config:()=>getDoc(doc(db,'app','config')).then(s=>s.exists()?s.data():{}), // the owner's settings, open for everybody to read
-  onUser:f=>onAuthStateChanged(auth,f),google:()=>signInWithPopup(auth,g),login:(e,p)=>signInWithEmailAndPassword(auth,e,p),join:(e,p)=>createUserWithEmailAndPassword(auth,e,p),
+  onUser:f=>onAuthStateChanged(auth,f),google:async()=>window.LK?signInWithCredential(auth,GoogleAuthProvider.credential(await LK.google())):signInWithPopup(auth,g),login:(e,p)=>signInWithEmailAndPassword(auth,e,p),join:(e,p)=>createUserWithEmailAndPassword(auth,e,p),
   forgot:e=>sendPasswordResetEmail(auth,e),out:()=>signOut(auth),
   load:u=>getDoc(user(u)).then(s=>s.exists()?s.data():null),
   first:(u,d)=>{const b=writeBatch(db);b.set(id(d.pid),{uid:u});b.set(user(u),row(d));return b.commit()}, // the ID and the account are made together, so an ID can never belong to two people
+  contact:(u,email)=>setDoc(doc(db,'contacts',u),{email,at:serverTimestamp()}), // so the owner can help this player; nobody else can read it
   save:(u,d)=>setDoc(user(u),row(d)),
-  remove:async(u,p)=>{const c=auth.currentUser;if(Date.now()-Date.parse(c.metadata.lastSignInTime)>24e4)throw{code:'auth/requires-recent-login'};const b=writeBatch(db);b.delete(id(p));b.delete(user(u));await b.commit();await deleteUser(c)}
+  remove:async(u,p)=>{const c=auth.currentUser;if(Date.now()-Date.parse(c.metadata.lastSignInTime)>24e4)throw{code:'auth/requires-recent-login'};const b=writeBatch(db);b.delete(id(p));b.delete(user(u));await b.commit();await deleteDoc(doc(db,'contacts',u)).catch(()=>{});await deleteUser(c)}
 };

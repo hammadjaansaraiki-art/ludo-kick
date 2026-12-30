@@ -1,0 +1,18 @@
+{
+  "name": "ludo-kick-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The Android app of Ludo Kick. The game itself is in the folder above and is copied in when the app is built.",
+  "dependencies": {
+    "@capacitor-firebase/authentication": "^9.0.0",
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/share": "^9.0.3",
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "esbuild": "^0.28.2"
+  }
+}

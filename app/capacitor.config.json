@@ -1,0 +1,7 @@
+{
+  "appId": "com.ludokick.fununlimited",
+  "appName": "Ludo Kick",
+  "webDir": "www",
+  "backgroundColor": "#0f3a9f",
+  "plugins": { "FirebaseAuthentication": { "skipNativeAuth": true, "providers": ["google.com"] } }
+}
