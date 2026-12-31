@@ -85,6 +85,19 @@ service cloud.firestore {
         && request.resource.data.get('every', 2) is int && request.resource.data.get('every', 2) >= 0
         && request.resource.data.get('gift', 50) is int && request.resource.data.get('gift', 50) >= 0 && request.resource.data.get('gift', 50) <= 500;
     }
+    // Reports about other players. One for each pair, written only in the reporter's own name, readable only by admins.
+    match /reports/{key} {
+      allow read, delete: if admin();
+      allow create, update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['by', 'who', 'name', 'why', 'at'])
+        && request.resource.data.by == request.auth.uid
+        && request.resource.data.who is string && request.resource.data.who.matches('^[A-Za-z0-9]{10,128}$')
+        && request.resource.data.who != request.auth.uid
+        && key == request.auth.uid + '_' + request.resource.data.who
+        && request.resource.data.name is string && request.resource.data.name.size() <= 14
+        && request.resource.data.why in ['Bad language or voice', 'Bad name or picture', 'Bullying or threats', 'Cheating', 'Something else']
+        && request.resource.data.at == request.time;
+    }
     match /log/{entry} {
       allow read: if admin();
       allow create: if admin()

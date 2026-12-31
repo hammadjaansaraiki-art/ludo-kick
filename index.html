@@ -86,7 +86,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .pill{flex:1;background:var(--gold);color:#4a2f00;border-radius:16px;font-weight:800;font-size:17px;box-shadow:0 5px 0 #b57f00}
 .big{background:var(--go);color:#fff;font:400 26px "Lilita One","Baloo 2",sans-serif;border-radius:18px;min-height:58px;box-shadow:0 5px 0 #12702a}
 .alt{background:#dfe9ff;border-radius:14px;font-weight:700}
-#win,#onl,#buy,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:calc(12px + var(--ct)) calc(12px + var(--cr)) 12px calc(12px + var(--cl));background:#04133fb8}
+#win,#onl,#agr,#plr,#buy,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:calc(12px + var(--ct)) calc(12px + var(--cr)) 12px calc(12px + var(--cl));background:#04133fb8}
 .dlg>div{width:min(100%,430px);max-height:100%;overflow-y:auto;background:#fff;border-radius:26px;border:5px solid #fff;box-shadow:0 0 0 4px #0d2f86}
 .dlg header{display:flex;align-items:center;justify-content:space-between;background:#1f62de;color:#fff;border-radius:20px 20px 0 0;padding:6px 8px 6px 18px}
 .dlg h2{margin:0;font:400 25px/1.1 "Lilita One","Baloo 2",sans-serif}
@@ -140,9 +140,21 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <section id="o3" hidden style="text-align:center;padding-bottom:16px"><h3>Finding players…</h3><p id="osk"></p><button class="big" id="obots" hidden style="width:100%">Play with bots now</button></section>
   <section id="o2" hidden><h3>Room code</h3><div id="code"></div><p>Friends open this game, tap Play online and type this code.</p><button class="alt" id="oinv" style="width:100%;margin-bottom:8px">Copy invite message</button>
     <claude-share hidden><button class="alt" style="width:100%;margin-bottom:8px">Invite friends to the game</button></claude-share>
-    <div class="mv"><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button></div><h3>In the room</h3><ul class="men" id="men"></ul><p id="owait" style="margin:10px 0 16px"></p></section>
+    <div class="mv"><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button></div><h3>In the room</h3><ul class="men" id="men"></ul><button class="alt" id="rep2" hidden style="width:100%;margin-top:8px">Block or report</button><p id="owait" style="margin:10px 0 16px"></p></section>
   <section><p id="err" role="alert"></p></section>
   <button class="big go" id="onext" hidden>Choose game and start</button>
+</div></div>
+<div id="agr" class="dlg" hidden role="dialog" aria-labelledby="agrT" style="z-index:8"><div>
+  <header><h2 id="agrT">Before you play online</h2></header>
+  <section><p style="margin:4px 0">You will meet other players. They can see your name and picture and hear you when your mic is on.</p><ul style="padding-left:20px;margin:6px 0"><li>No insults, threats, hate or bullying.</li><li>Nothing sexual or violent in names, pictures or voice.</li><li>Do not share phone numbers, addresses or passwords.</li><li>You can block and report any player. Players who break these rules are banned.</li></ul>
+  <p style="margin:6px 0">By tapping I agree you accept the <a target="_blank" rel="noopener" href="https://hammadjaansaraiki-art.github.io/ludo-terms.html">Terms of Use</a> and the <a target="_blank" rel="noopener" href="https://hammadjaansaraiki-art.github.io/ludo-privacy.html">Privacy Policy</a>. You must be 13 or older.</p></section>
+  <div class="two" style="grid-template-columns:1fr 1fr;padding:10px 14px 18px"><button class="alt" data-shut>Cancel</button><button class="big" id="agrY" style="margin:0">I agree</button></div>
+</div></div>
+<div id="plr" class="dlg" hidden role="dialog" aria-label="Block or report a player" style="z-index:8"><div>
+  <header><h2>Block or report</h2><button class="x" aria-label="Close">X</button></header>
+  <section id="plA"><ul class="men" id="plL"></ul></section>
+  <section id="plR" hidden><h3 id="plN"></h3><div id="plW" style="display:grid;gap:8px"></div></section>
+  <section style="padding-bottom:16px"><p id="plE" role="status" style="margin:0;font-weight:700"></p></section>
 </div></div>
 <div id="prof" class="dlg" hidden role="dialog" aria-label="Your profile"><div>
   <header><h2>Your profile</h2><button class="x" aria-label="Close">X</button></header>
@@ -153,12 +165,14 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <section><h3>Title</h3><p id="ptitle" style="margin:0"></p></section>
   <section><h3>Record</h3><p id="pstat" style="margin:0 0 6px"></p><button class="alt" id="phis" style="width:100%">Past games</button></section>
   <section><h3>Character</h3><div class="pick" id="pface" style="grid-auto-flow:row;grid-template-columns:repeat(4,1fr)"></div></section>
+  <section id="blkS" hidden><h3>Blocked players</h3><ul class="men" id="blkL"></ul></section>
+  <section><h3>Rules and privacy</h3><p style="margin:0 0 8px"><a target="_blank" rel="noopener" href="https://hammadjaansaraiki-art.github.io/ludo-privacy.html">Privacy Policy</a> &nbsp; <a target="_blank" rel="noopener" href="https://hammadjaansaraiki-art.github.io/ludo-terms.html">Terms of Use</a></p></section>
   <button class="big go" id="pok">Save</button>
 </div></div>
 <div id="gate" class="dlg" hidden role="alertdialog" aria-labelledby="gt" style="z-index:9"><div><header><h2 id="gt"></h2></header><section><p id="gp" style="margin:4px 0 0;font-size:18px"></p></section><button class="big go" id="gb"></button></div></div>
 <div id="log" class="dlg" hidden role="dialog" aria-label="Sign in"><div>
   <header><h2>Sign in</h2><button class="x" aria-label="Close">X</button></header>
-  <section><p style="margin:0 0 10px">Your coins, level, prizes and past games are saved to your account, so you keep them on a new phone. We also keep your email address, only to help you with your account.</p><button class="alt" id="lgo" style="width:100%;min-height:56px;font-size:19px">Continue with Google</button></section>
+  <section><p style="margin:0 0 10px">Your coins, level, prizes and past games are saved to your account, so you keep them on a new phone. We also keep your email address, only to help you with your account. See the <a target="_blank" rel="noopener" href="https://hammadjaansaraiki-art.github.io/ludo-privacy.html">Privacy Policy</a>.</p><button class="alt" id="lgo" style="width:100%;min-height:56px;font-size:19px">Continue with Google</button></section>
   <form id="lform"><section><h3>Or use your email</h3><input id="lem" type="email" autocomplete="email" placeholder="Email" aria-label="Email" required style="margin-bottom:8px"><input id="lpw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" minlength="6" required></section>
   <p id="lerr" role="status" style="margin:8px 14px 0;font-weight:700"></p>
   <button class="big go" id="lin" type="submit">Sign in</button></form>
@@ -212,7 +226,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 @media(orientation:landscape){.p0,.p3{top:auto;bottom:12px}.p1,.p2{bottom:auto;top:calc(64px + var(--ct))}#slots,#hud{--cw:min(16vw,150px)}}
 #talk{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px}
 #talk button{pointer-events:auto;background:#0d2f86;color:#fff;border:3px solid #fff;border-radius:18px;font-weight:800;padding:4px 18px;min-height:52px}
-#talk button{font-size:15px;padding:4px 12px}#talk button[aria-pressed=true]{background:#1f8a3f}
+#talk{gap:6px}#talk button{font-size:15px;padding:4px 10px}.live .chip{pointer-events:auto;cursor:pointer}#plr li,#blkL li{flex-wrap:wrap}#plr li span,#blkL li span{display:flex;gap:6px}#plr li .alt,#blkL li .alt{padding:4px 12px;min-height:44px;width:auto}.dlg a{color:#1452c4;font-weight:700}#talk button[aria-pressed=true]{background:#1f8a3f}
 #phr{position:absolute;left:8px;right:8px;bottom:76px;margin:auto;max-width:440px;background:#fff;border-radius:20px;padding:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px;pointer-events:auto}
 #phr button{background:#e8effd;border-radius:12px;font-weight:700;padding:4px}
 .bub{position:absolute;left:0;width:170px;top:-38px;background:#fff;color:var(--ink);border-radius:14px;padding:4px 10px;font-weight:800;font-size:15px;text-align:center;box-shadow:0 3px 8px #0004;z-index:2}
@@ -245,7 +259,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
   <div id="say" role="status"></div>
   <div id="phr" hidden></div>
   <div id="hit" hidden role="dialog" aria-label="Choose your hit"><div><h3>Choose your hit!</h3><div class="pick"><button data-h="0"><img id="h0" alt="">Kick</button><button data-h="1"><img id="h1" alt="">Punch</button><button data-h="2"><img id="h2" alt="">Headbutt</button></div></div></div>
-  <div id="talk" hidden><button id="chat">Chat</button><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button></div>
+  <div id="talk" hidden><button id="chat">Chat</button><button class="micb" aria-pressed="false">Mic off</button><button class="spkb" aria-pressed="true">Speaker on</button><button id="rep">Report</button></div>
 </div>
 <div id="ach" role="status"></div>
 <div id="set" hidden role="dialog" aria-label="Settings"><div><h2>Settings</h2><div id="opts" style="display:grid;gap:8px"></div><button class="alt" id="rules">How to play</button><button class="big" id="setok">Done</button><p id="made" style="margin:8px 0 0;text-align:center;font-size:14px;font-weight:700"></p></div></div>
@@ -608,12 +622,14 @@ function camera(dt){
    Every phone runs the same game. Only two things travel: dice numbers and chosen pieces, kept in one numbered list.
    Whoever is missing entries asks for them, and someone who comes back replays the list quickly. */
 let wantOnline=false,called=(location.search.match(/[?&]room=([A-Za-z]{5})(?![A-Za-z])/)?.[1]||'').toUpperCase(); // a friend's invite link opens the room
-const net={on:false,room:null,api:null,seat:-1,map:[],log:[],i:0,g:'',wait:null,peers:[],host:false,t:0,ask:0,said:0,pics:{},auto:0,hall:null};
+const net={on:false,room:null,api:null,seat:-1,map:[],log:[],i:0,g:'',wait:null,peers:[],host:false,t:0,ask:0,said:0,pics:{},uids:{},auto:0,hall:null};
 const rush=()=>net.on&&net.log.length-net.i>2;
 const claudeUse=n=>Promise.race([window.claude?.use?Promise.resolve(window.claude.use(n)).catch(()=>null):Promise.resolve(null),new Promise(r=>setTimeout(r,20000,null))]);
 const roomP=claudeUse('room');
 claudeUse('user').then(async u=>{if(!u||me.name)return;const m=await u.me();if(m?.name&&!me.name){me.name=m.name.split(' ')[0].slice(0,14);store.set('ludojb-me',me);if(inMenu)menu()}}).catch(()=>{});
 const lobby=()=>{const seen=new Set,l=[];for(const p of net.peers){const d=p.presence;if(d&&typeof d.cid==='string'&&d.t&&!seen.has(d.cid)){seen.add(d.cid);l.push({cid:d.cid,name:String(d.name||'Player').slice(0,14),face:FACES.includes(d.face)?d.face:'boys0',t:+d.t||0,n:+d.n||0,g:d.g,lv:clamp(d.lv|0,1,999),title:String(d.title||'').slice(0,16)})}}return l.sort((a,b)=>a.t-b.t||(a.cid<b.cid?-1:1))};
+const uidOf=k=>String(k||'').split('_')[0],isShut=u=>!!u&&me.blk.some(b=>b.u===u),shut=cid=>isShut(net.uids[cid]);
+const fine=m=>!WEB||!isShut(uidOf(m.peer))&&net.peers.some(p=>p.peer===m.peer&&p.presence?.cid===m.data?.cid);
 const present=cid=>lobby().some(p=>p.cid===cid);
 const amHost=()=>{ // first seat with a person who is here; before a game, whoever came first
   if(net.on){const s=seats().find(s=>net.map[s]&&present(net.map[s].cid));return s===undefined||s===net.seat}
@@ -621,6 +637,7 @@ const amHost=()=>{ // first seat with a person who is here; before a game, whoev
 const send=(t,d)=>net.room?net.room.emit(t,d).catch(e=>{if(e?.code==='not_permitted')oerr('You can only watch here. Ask the owner of the game to share it with you as a Contributor.')}):0;
 const oerr=t=>{$('err').textContent=t;if(playing)say(t)};
 $('vso').onclick=async()=>{
+  if(WEB&&!me.agree){$('agr').hidden=false;return}
   $('onl').hidden=false;$('err').textContent='';$('o1').hidden=$('o2').hidden=$('onext').hidden=true;$('o0').hidden=false;$('ost').textContent='Connecting…';
   if(WEB){if(!window.FB){$('ost').textContent='Online play needs the internet. Please check your connection.';return}if(!acct){$('onl').hidden=true;wantOnline=true;openLog();lsay('Sign in first to play online with others.');return}net.api=FB.room}else net.api=await roomP;
   if(!net.api){$('ost').textContent='Online play is not available here. You can play the computer or Pass and play.';return}
@@ -630,14 +647,14 @@ $('ojoin').onclick=()=>{const c=$('ocode').value.toUpperCase().replace(/[^A-Z]/g
 async function enter(code,make){
   $('err').textContent='';let rm;try{rm=await net.api.join('ludo-'+code.toLowerCase())}catch(e){return oerr(/PERMISSION/i.test(e?.code||e?.message||'')?'Online play is being set up. Please try again later.':'Could not open that room. Check your internet and try again.')}
   net.room=rm;net.host=make;net.on=false;net.peers=[];net.g='';net.log=[];
-  rm.onPeers(c=>{net.peers=c.peers;if(c.joined.some(q=>!q.sameTab))sendPic();drawLobby();autoGo();if(net.on){hud();if(amHost()&&c.joined.length)sendStart()}});
+  rm.onPeers(c=>{net.peers=c.peers;for(const p of c.peers)if(typeof p.presence?.cid==='string')net.uids[p.presence.cid]??=uidOf(p.peer);if(c.joined.some(q=>!q.sameTab))sendPic();drawLobby();autoGo();if(net.on){hud();if(amHost()&&c.joined.length)sendStart()}});
   rm.on('start',m=>{if(!m.sameTab)onStart(m.data)});
   rm.on('act',m=>{const d=m.data;if(m.sameTab||d?.g!==net.g)return;const clash=net.log[d.q]!==undefined&&net.log[d.q]!==d.v;if(clash&&amHost())sendLog(d.q);else take(d.q,d.v,d.h)});
   rm.on('need',m=>{const d=m.data;if(!m.sameTab&&d?.g===net.g&&net.log.length>d.q&&(amHost()||d.to===CID))sendLog(d.q)});
   rm.on('log',m=>{const d=m.data;if(!m.sameTab&&d?.g===net.g&&typeof d.v==='string')for(let k=0;k<d.v.length;k++)if(take(d.q+k,+d.v[k],d.h)==='again')break});
-  rm.on('chat',m=>{const s=seatOf(m.data?.cid),t=PHR[m.data?.k];if(s>=0&&t)bubble(s,t)});
-  rm.on('pic',m=>{const d=m.data;if(typeof d?.cid==='string'&&d.cid.length<16&&okPic(d.p)){net.pics[d.cid]=d.p;drawLobby();if(net.on)hud()}});
-  rm.on('voice',m=>{if(!m.sameTab)onVoice(m.data)});
+  rm.on('chat',m=>{if(!fine(m))return;const s=seatOf(m.data?.cid),t=PHR[m.data?.k];if(s>=0&&t)bubble(s,t)});
+  rm.on('pic',m=>{if(!fine(m))return;const d=m.data;if(typeof d?.cid==='string'&&d.cid.length<16&&okPic(d.p)){net.pics[d.cid]=d.p;drawLobby();if(net.on)hud()}});
+  rm.on('voice',m=>{if(!m.sameTab&&fine(m))onVoice(m.data)});
   rm.presence({cid:CID,name:me.name||'Player',face:me.face,t:Date.now(),n:0,g:'',lv:lvlOf(me.xp).n,title:me.title});sendPic();
   $('o1').hidden=true;$('o2').hidden=false;$('code').textContent=code;drawLobby();
 }
@@ -648,9 +665,9 @@ let seekT=0;
 async function seek(n){
   $('err').textContent='';let h;try{h=await net.api.join('ludo-hall')}catch{return oerr('Could not start matching. Please try again.')}
   net.hall=h;const t0=Date.now();$('o1').hidden=true;$('o3').hidden=false;$('obots').hidden=true;
-  const tick=()=>{const l=h.peers().filter(p=>p.presence.q===n&&typeof p.presence.cid==='string').sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1)),w=Math.round((Date.now()-t0)/1000);$('osk').textContent=`${Math.min(n,l.length)} of ${n} players found. Waiting ${w} s`;if(w>=20)$('obots').hidden=false;
+  const tick=()=>{const l=h.peers().filter(p=>p.presence.q===n&&!(WEB&&isShut(uidOf(p.peer)))&&typeof p.presence.cid==='string').sort((a,b)=>a.presence.t-b.presence.t||(a.peer<b.peer?-1:1)),w=Math.round((Date.now()-t0)/1000);$('osk').textContent=`${Math.min(n,l.length)} of ${n} players found. Waiting ${w} s`;if(w>=20)$('obots').hidden=false;
     if(l.length>=n&&l[0].presence.cid===CID)h.emit('match',{code:newCode(),n,to:l.slice(0,n).map(p=>p.presence.cid)})};
-  h.on('match',m=>{const d=m.data;if(!net.hall||d?.n!==n||!Array.isArray(d.to)||!d.to.includes(CID)||!/^[A-Z]{5}$/.test(d.code))return;stopSeek();net.auto=n;enter(d.code,d.to[0]===CID)});
+  h.on('match',m=>{const d=m.data;if(WEB&&isShut(uidOf(m.peer)))return;if(!net.hall||d?.n!==n||!Array.isArray(d.to)||!d.to.includes(CID)||!/^[A-Z]{5}$/.test(d.code))return;stopSeek();net.auto=n;enter(d.code,d.to[0]===CID)});
   h.presence({cid:CID,q:n,t:t0});seekT=setInterval(tick,1000);tick();
   $('obots').onclick=async()=>{stopSeek();net.auto=0;cfg.count=n;cfg.mode='fun';cfg.team=false;await enter(newCode(),true);setTimeout(hostStart,500)};
 }
@@ -660,8 +677,8 @@ $('om2').onclick=()=>seek(2);$('om4').onclick=()=>seek(4);
 $('oinv').onclick=()=>{const c=$('code').textContent;const t=WEB?`Play Ludo Kick with me! Tap to join my room ${c}: ${SITE}?room=${c}`:`Play Ludo Kick with me! Open the game, tap Play online and type this room code: ${c}`;if(window.LK)LK.share(t);else if(WEB&&navigator.share)navigator.share({text:t}).catch(()=>{});else copy(t,$('oinv'),'Room code '+c)};
 function drawLobby(){
   if(!net.room||net.on)return;const l=lobby(),h=amHost();
-  $('men').innerHTML=l.map((p,i)=>`<li><img src="${net.pics[p.cid]||(p.cid===CID&&okPic(me.pic)?me.pic:PIC[p.face])}" alt=""><div>${esc(p.name)}<small style="display:block;font-weight:600;font-size:14px">Lv ${p.lv} ${rankOf(p.lv)[1]}${p.title?", "+esc(p.title):""}</small></div><span>${p.cid===CID?'You':''}${i===0?(p.cid===CID?', host':'Host'):''}</span></li>`).join('');
-  $('onext').hidden=!h||!!net.auto;if(net.auto){$('owait').textContent='Match found. Starting…';return}$('owait').textContent=h?(l.length<2?'Waiting for friends. Empty places are played by bots.':'Everyone here? Start when you are ready.'):'Waiting for the host to start…';
+  $('men').innerHTML=l.map((p,i)=>`<li><img src="${!shut(p.cid)&&net.pics[p.cid]||(p.cid===CID&&okPic(me.pic)?me.pic:PIC[p.face])}" alt=""><div>${shut(p.cid)?'Blocked player':esc(p.name)}<small style="display:block;font-weight:600;font-size:14px">Lv ${p.lv} ${rankOf(p.lv)[1]}${p.title?", "+esc(p.title):""}</small></div><span>${p.cid===CID?'You':''}${i===0?(p.cid===CID?', host':'Host'):''}</span></li>`).join('');
+  $('rep2').hidden=!WEB||l.length<2;$('onext').hidden=!h||!!net.auto;if(net.auto){$('owait').textContent='Match found. Starting…';return}$('owait').textContent=h?(l.length<2?'Waiting for friends. Empty places are played by bots.':'Everyone here? Start when you are ready.'):'Waiting for the host to start…';
 }
 $('onext').onclick=()=>{foe='o';cfg.team=false;setup();$('onl').hidden=true};
 const seatOf=cid=>net.on?net.map.findIndex(m=>m&&m.cid===cid):-1;
@@ -702,6 +719,23 @@ function netTick(){
   if(best&&best.n>net.log.length&&now-net.ask>2){net.ask=now;send('need',{g:net.g,q:net.log.length,to:best.cid})}
 }
 function leaveRoom(){stopSeek();net.auto=0;clearTimeout(autoT);autoT=0;net.room?.leave?.();Object.assign(net,{on:false,room:null,g:'',start:null,wait:null,log:[],i:0,peers:[],map:[],seat:-1});stopMic()}
+// Block and report. A blocked player's voice, chat, name and picture are gone for you at once, and matching leaves him out.
+const WHY=['Bad language or voice','Bad name or picture','Bullying or threats','Cheating','Something else'];let rpt=null;
+const others=()=>(net.on?net.map.filter(m=>m&&m.cid!==CID):lobby().filter(p=>p.cid!==CID)).filter(p=>net.uids[p.cid]);
+function drawPlr(t=''){const l=others();$('plA').hidden=false;$('plR').hidden=true;$('plE').textContent=t||(l.length?'':'Only bots are playing with you. There is nobody to block or report.');
+  $('plL').innerHTML=l.map((p,i)=>`<li><img src="${!shut(p.cid)&&net.pics[p.cid]||PIC[p.face]||PIC.boys0}" alt=""><div>${esc(p.name)}</div><span><button class="alt" data-b="${i}">${shut(p.cid)?'Unblock':'Block'}</button><button class="alt" data-r="${i}">Report</button></span></li>`).join('')}
+const openPlr=()=>{drawPlr();$('plr').hidden=false};
+function setBlock(u,n,on){me.blk=me.blk.filter(b=>b.u!==u);if(on)me.blk.push({u,n:String(n).slice(0,14)});me.blk=me.blk.slice(-100);keepMe();if(net.on)hud();else if(net.room)drawLobby()}
+$('plL').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=others()[b.dataset.b??b.dataset.r];if(!p)return drawPlr();const u=net.uids[p.cid];
+  if(b.dataset.b!==undefined){const on=!isShut(u);setBlock(u,p.name,on);drawPlr(on?`${p.name} is blocked. You will not hear or see this player.`:`${p.name} is not blocked any more.`);return}
+  rpt={u,n:p.name};$('plA').hidden=true;$('plR').hidden=false;$('plE').textContent='';$('plN').textContent='Why do you report '+p.name+'?'};
+$('plW').innerHTML=WHY.map((t,i)=>`<button class="alt" data-w="${i}">${t}</button>`).join('');
+$('plW').onclick=async e=>{const b=e.target.closest('button');if(!b||!rpt)return;const q=rpt;rpt=null;$('plE').textContent='Sending…';
+  try{await FB.report(q.u,q.n,WHY[b.dataset.w]);setBlock(q.u,q.n,true);drawPlr('Thank you. We will check your report. This player is now blocked for you.')}catch(x){console.warn('report',x?.code||x);setBlock(q.u,q.n,true);drawPlr('The player is blocked, but the report could not be sent. Please email unseenstory845@gmail.com.')}};
+$('rep').onclick=$('rep2').onclick=openPlr;$('chips').onclick=e=>{if($('hud').classList.contains('live')&&e.target.closest('.chip'))openPlr()};
+$('agrY').onclick=()=>{me.agree=1;keepMe();$('agr').hidden=true;$('vso').onclick()};
+const drawBlk=()=>{$('blkS').hidden=!me.blk.length;$('blkL').innerHTML=me.blk.map((b,i)=>`<li><div>${esc(b.n)}</div><span><button class="alt" data-i="${i}">Unblock</button></span></li>`).join('')};
+$('blkL').onclick=e=>{const b=e.target.closest('button'),q=b&&me.blk[b.dataset.i];if(q){setBlock(q.u,q.n,false);drawBlk()}};
 // quick chat
 const PHR=['Hello!','Good luck!','Nice move!','Woohoo!','Oh no!','Hurry up!','Got you!','Please spare me!','Well played!','One more game?'];
 $('phr').innerHTML=PHR.map((t,i)=>`<button data-c="${i}">${t}</button>`).join('');
@@ -737,11 +771,11 @@ document.addEventListener('click',e=>{if(e.target.closest('.micb')){S.init();mic
 
 /* ================= GAME STATE ================= */
 const cfg=Object.assign({mode:'fun',count:2,who:['h','c','c','c'],kind:['boys','heroes','girls','animals'],team:false},store.get('ludojb-cfg3')||{});
-const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['classic','day'],dice:'classic',board:'day',xp:0,st:{},got:[],title:'',hist:[],pic:'',uid:'',acc:''}),me=Object.assign(blank(),store.get('ludojb-me')||{});
+const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['classic','day'],dice:'classic',board:'day',xp:0,st:{},got:[],title:'',hist:[],blk:[],agree:0,pic:'',uid:'',acc:''}),me=Object.assign(blank(),store.get('ludojb-me')||{});
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=41; // raise this and version.json together with every release
+const VER=42; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,ads:true,every:2,gift:50,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
@@ -762,7 +796,7 @@ function bump(k,n=1){if(rush())return;me.st[k]=(me.st[k]||0)+n;for(const [q,t,na
 function showNews(){if(newsT||!news.length)return;const [n,c]=news.shift();$('ach').innerHTML=`<b>${n}</b>Prize unlocked, ${c} coins`;$('ach').classList.add('in');play('win',.5);newsT=setTimeout(()=>{$('ach').classList.remove('in');newsT=setTimeout(()=>{newsT=0;showNews()},400)},3000)}
 const okPic=t=>typeof t==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,3700}$/.test(t);
 const mySeat=()=>net.on?net.seat:seats().filter(s=>cfg.who[s]==='h').length===1?seats().find(s=>cfg.who[s]==='h'):-1;
-const nameOf=p=>p===mySeat()?'You':net.on?(net.map[p]?String(net.map[p].name).slice(0,14):'Bot '+TEAM[p].n):TEAM[p].n;
+const nameOf=p=>p===mySeat()?'You':net.on?(net.map[p]&&!shut(net.map[p].cid)?String(net.map[p].name).slice(0,14):(net.map[p]?'':'Bot ')+TEAM[p].n):TEAM[p].n;
 const mate=(a,b)=>a!==b&&cfg.team&&cfg.count==4&&(a+b)%2===0, verb=(p,you,they)=>nameOf(p)==='You'?you:they;
 function build(){
   pieces.forEach(p=>scene.remove(p.root));pieces=[];$('chips').parentNode.classList.toggle('opp',faceOff());rot=mySeat()>0?(4-mySeat())%4:0;skin();
@@ -931,7 +965,7 @@ async function stride(p,d,run,frac){
 /* ---- Turns ---- */
 let sayT=0;function say(t){$('say').textContent=t;$('say').style.opacity=1;sayT=2.6}
 const FACES=['boys0','girls0','animals0','boys1','girls1','animals1','boys2','girls2','animals2','boys3','girls3','animals3','heroes0','heroes1','heroes2','heroes3'];
-const photoOf=p=>p===mySeat()&&okPic(me.pic)?me.pic:net.on&&net.map[p]&&net.pics[net.map[p].cid]||'',lvAt=p=>p===mySeat()?lvlOf(me.xp).n:net.on&&net.map[p]?net.map[p].lv:0;
+const photoOf=p=>p===mySeat()&&okPic(me.pic)?me.pic:net.on&&net.map[p]&&!shut(net.map[p].cid)&&net.pics[net.map[p].cid]||'',lvAt=p=>p===mySeat()?lvlOf(me.xp).n:net.on&&net.map[p]?net.map[p].lv:0;
 const bar=L=>`<span class="xp"><i style="width:${Math.round(L.in/L.of*100)}%"></i><em>${L.in} of ${L.of} XP</em></span>`,badge=n=>`<span class="rk" style="background:${rankOf(n)[2]}">Lv ${n} ${rankOf(n)[1]}</span>`;
 const picOf=p=>photoOf(p)||PIC[(fun()?cfg.kind[p]:'pawn')+p],bubs={};
 function hud(){
@@ -1003,7 +1037,7 @@ function begin(sv){
   tweens=[];slow=1;veil.on=0;wait=null;focus=null;ranks=[];order=0;turn=0;gain=0;began=Date.now();
   if(sv)Object.assign(cfg,sv.cfg);else if(!net.on)cfg.wall=set.wall
   for(let i=0;i<4;i++)dry[i]=sv?.dry?.[i]||0;build();rolling=false;shown=-1;$('say').style.opacity=0;$('say').textContent='';sayT=0;if(sv){turn=sv.turn;ranks=sv.ranks;order=sv.order;for(const [pl,i,s,o] of sv.st){const p=pieces.find(q=>q.pl===pl&&q.i===i);p.step=s;p.order=o;if(s>=0){p.pose=s===HOME?'cheer':'idle';mood(p,'happy')}}slots();pieces.forEach(p=>{p.root.position.copy(p.at)})}
-  if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;adStrip();$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('phr').hidden=true;
+  if(!net.on)store.set('ludojb-cfg3',cfg);inMenu=false;playing=true;adStrip();$('menu').hidden=$('win').hidden=true;$('end').hidden=true;$('hud').hidden=$('slots').hidden=false;drawVoice();$('onl').hidden=true;$('talk').hidden=!net.on||net.seat<0;$('rep').hidden=!WEB;$('hud').classList.toggle('live',WEB&&net.on);$('phr').hidden=true;
   $('chips').innerHTML=seats().map(p=>`<div class="chip p${vis(p)}" id="chip${p}" style="background:${css(new T.Color(TEAM[p].c).multiplyScalar(p===2?.62:.8).getHex())}"></div>`).join('');
   $('pairs').hidden=!(cfg.team&&cfg.count==4);if(!$('pairs').hidden)say(mySeat()>=0?`Your partner is ${TEAM[(mySeat()+2)%4].n}. Partners never kick each other.`:'Red and Yellow against Green and Blue');
   fit();view.t.copy(view.bt);view.d=view.bd;view.p=view.bp;view.yo=view.byo;loop();
@@ -1035,7 +1069,7 @@ const PIC={};
 }
 const paintDice=()=>{const q=SHOP.dice.find(q=>q[0]===me.dice);if(q)dice.material=[3,4,1,6,2,5].map(k=>dice.userData.face(k,q))};paintDice();
 let foe='c';
-function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;adStrip();view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','buy','pri','his'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
+function menu(){tweens=[];wait=null;focus=null;slow=1;playing=false;inMenu=true;adStrip();view.az=0;$('menu').hidden=false;$('win').hidden=true;$('hud').hidden=$('slots').hidden=true;$('end').hidden=true;$('cont').hidden=!store.get('ludojb-save2');drawShop();for(const i of ['onl','log','prof','how','yes','shp','buy','pri','his','plr'])$(i).hidden=true;const b=$('me');b.children[0].src=okPic(me.pic)?me.pic:PIC[me.face]||PIC.boys0;const L=lvlOf(me.xp);b.children[1].innerHTML=`${esc(me.name||"Your profile")}<small>Lv ${L.n} ${rankOf(L.n)[1]}</small><i style="width:${Math.max(4,L.in/L.of*100)}%"></i>`}
 function setup(){
   const F=fun(),b=(k,v,on,h)=>`<button data-k="${k}" data-v="${v}" aria-pressed="${on}">${h}</button>`;
   $('win').hidden=false;$('wh').textContent=foe==='c'?'Play the computer':foe==='o'?'Online game':'Pass and play';
@@ -1051,7 +1085,7 @@ $('win').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.id==='go'){if(foe==='o')return hostStart();cfg.who=foe==='c'?['h','c','c','c']:['h','h','h','h'];begin();return}
   if(k==='mode')cfg.mode=v;if(k==='count')cfg.count=+v;if(k==='team')cfg.team=!!v;if(k==='kind0')cfg.kind[0]=v;if(k==='kind'){const o=['boys','girls','animals','heroes','mix'];cfg.kind[v]=o[(o.indexOf(cfg.kind[v])+1)%5]}if(k)setup()});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.init();fx.tap();buzz(8)}const d=e.target.closest('.dlg');if(!d)return;
-  if(e.target.closest('.x,[data-shut]')){d.hidden=true;if(d.id==='log'){wantOnline=false;called=''}if(d.id==='onl')leaveRoom();if(d.id==='win'&&foe==='o')$('onl').hidden=false}});
+  if(e.target.closest('.x,[data-shut]')){d.hidden=true;if(d.id==='agr')called='';if(d.id==='log'){wantOnline=false;called=''}if(d.id==='onl')leaveRoom();if(d.id==='win'&&foe==='o')$('onl').hidden=false}});
 $('vsc').onclick=()=>{foe='c';cfg.team=false;setup()};$('vsf').onclick=()=>{foe='h';cfg.team=false;setup()};
 $('cont').onclick=()=>begin(store.get('ludojb-save2'));$('rules').onclick=()=>{$('set').hidden=true;$('how').hidden=false};
 $('gear2').onclick=()=>{drawSet();$('set').hidden=false};
@@ -1084,7 +1118,7 @@ $('shop').onclick=$('bank').onclick=()=>{drawShop();$('shp').hidden=false};
 let face0='';
 const drawFaces=()=>{$('pface').innerHTML=FACES.map(f=>`<button data-f="${f}" aria-pressed="${f===face0}"><img src="${PIC[f]}" alt="Character"></button>`).join('')};
 const drawPic=()=>$('pimg').src=okPic(me.pic)?me.pic:PIC[face0]||PIC.boys0;
-$('me').onclick=()=>{face0=me.face;$('pname').value=me.name;const L=lvlOf(me.xp),n=me.played;$('plv').innerHTML=badge(L.n)+bar(L);$('puid').textContent=uidText();$('pcopy').textContent='Copy ID';$('ptitle').textContent=me.title||'No title yet. Open Prizes to earn one.';
+$('me').onclick=()=>{drawBlk();face0=me.face;$('pname').value=me.name;const L=lvlOf(me.xp),n=me.played;$('plv').innerHTML=badge(L.n)+bar(L);$('puid').textContent=uidText();$('pcopy').textContent='Copy ID';$('ptitle').textContent=me.title||'No title yet. Open Prizes to earn one.';
   $('pstat').textContent=`Played ${n}, won ${me.won}, win rate ${n?Math.round(me.won/n*100):0}%, best streak ${me.st.best||0}, rivals sent back ${me.st.caps||0}`;drawFaces();drawPic();$('prof').hidden=false};
 const copy=(t,b,l)=>navigator.clipboard.writeText(t).then(()=>{b.textContent='Copied'},()=>{b.textContent=l||t});
 $('pcopy').onclick=()=>copy(me.uid,$('pcopy'));$('ppick').onclick=()=>$('pfile').click();$('pclear').onclick=()=>{me.pic='';keepMe();drawPic()};
@@ -1113,7 +1147,7 @@ const packMe=()=>({pid:me.uid,rev:me.rev||0,name:String(me.name||'').slice(0,14)
 const setMe=o=>{for(const k in me)delete me[k];Object.assign(me,blank(),o)};
 async function upload(){syncT=0;if(!acct||!sync)return;if(playing&&!inMenu&&$('win').hidden){cloud();return}syncAt=Date.now();try{await FB.save(acct.uid,packMe())}catch(e){if(e?.code!=='permission-denied')cloud()}} // not in the middle of a game
 const soon=()=>{if(sync&&!syncT)syncT=setTimeout(upload,Math.max(2500,syncAt+12000-Date.now()))};
-function drawAcc(){$('acc').hidden=!window.FB;$('sin').hidden=!window.FB||!!acct;$('accT').textContent=acct?`Signed in as ${acct.email||acct.displayName||'you'}. ${sync?'Your progress is saved.':'Loading your progress…'}`:'You are playing as a guest. Your progress is only on this phone.';$('accB').textContent=acct?'Sign out':'Sign in';$('accD').hidden=!acct;$('accD').textContent='Delete account'}
+function drawAcc(){drawBlk();$('acc').hidden=!window.FB;$('sin').hidden=!window.FB||!!acct;$('accT').textContent=acct?`Signed in as ${acct.email||acct.displayName||'you'}. ${sync?'Your progress is saved.':'Loading your progress…'}`:'You are playing as a guest. Your progress is only on this phone.';$('accB').textContent=acct?'Sign out':'Sign in';$('accD').hidden=!acct;$('accD').textContent='Delete account'}
 async function onUser(u){
   acct=u;sync=false;clearTimeout(syncT);syncT=0;drawAcc();if(!u){if(called&&inMenu&&!wantOnline){wantOnline=true;openLog();lsay('Sign in to join your friend.')}return}
   try{const c=await FB.load(u.uid);if(acct!==u)return;
@@ -1122,7 +1156,7 @@ async function onUser(u){
       for(let i=0;;i++)try{await FB.first(u.uid,packMe());break}catch(e){if(e?.code!=='permission-denied'||i>3)throw e;me.uid=newId()}}
     sync=true;syncAt=Date.now();cloud=soon;keepMe();{const m=(u.email||'').toLowerCase(),k=u.uid+m;if(m&&store.get('ludojb-mail')!==k)FB.contact(u.uid,m).then(()=>store.set('ludojb-mail',k),()=>{})}
   }catch(e){console.warn('cloud',e?.code||e);setTimeout(()=>{if(acct===u&&!sync)onUser(u)},20000)}
-  drawAcc();if(inMenu&&!net.room&&!net.hall){const open=!$('prof').hidden;menu();if(open)$('me').onclick();if((wantOnline||called)&&acct&&sync){wantOnline=false;if(!gateWhy())$('vso').onclick()}}
+  drawAcc();if(inMenu&&!net.room&&!net.hall){const open=!$('prof').hidden,ag=!$('agr').hidden;menu();if(ag)$('agr').hidden=false;if(open)$('me').onclick();if((wantOnline||called)&&acct&&sync){wantOnline=false;if(!gateWhy())$('vso').onclick()}}
 }
 const LERR={'auth/invalid-credential':'Wrong email or password.','auth/wrong-password':'Wrong email or password.','auth/user-not-found':'No account with this email.','auth/invalid-email':'Please check the email.','auth/email-already-in-use':'This email already has an account. Tap Sign in.','auth/weak-password':'Use at least 6 letters or numbers.','auth/popup-blocked':'Your browser blocked the Google window. Allow it and try again.','auth/popup-closed-by-user':'The Google window was closed.','auth/cancelled-popup-request':'','auth/network-request-failed':'No internet. Please try again.','auth/too-many-requests':'Too many tries. Please wait a little.','auth/unauthorized-domain':'This website is not allowed in Firebase yet.'};
 const lsay=t=>$('lerr').textContent=t;

@@ -36,6 +36,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <label>Coins for watching a video<input id="gift" type="number" min="0" max="500" inputmode="numeric"><small>0 likhne se video wala button chhup jata hai. Ek player ek din mein 10 videos dekh sakta hai.</small></label></section>
 <button class="p" id="save">Save all settings</button>
 <section><h2>Find a player</h2><form id="q" class="row"><input id="t" placeholder="ID, name or full email" aria-label="ID, name or email" style="flex:3 1 200px"><button class="p">Search</button></form><button id="rec" style="margin-top:8px;width:100%">Show the last 20 players</button><ul id="res"></ul></section>
+<section><h2>Reports</h2><p class="h">Players ki shikayatein. Player kholo, naam aur tasveer dekho, phir zaroorat ho to Block karo. Koshish karo ke 24 ghante mein dekh lo.</p><button id="rpb" style="width:100%">Show reports</button><ul id="rp"></ul></section>
 <section><h2>What admins changed</h2><button id="lgb" style="width:100%">Show the last 20 changes</button><ul id="lg"></ul></section>
 </div></main><p id="msg" role="status" hidden></p>
 <script src="lib/admin.js"></script><script>
@@ -62,12 +63,17 @@ function draw(l){$('res').replaceChildren(...(l.length?l.map(p=>{const li=el('li
   s.onclick=()=>{const a=Number(c.value),y=Number(x.value);if(![a,y].every(v=>Number.isInteger(v)&&v>=0&&v<=1e9))return say('Coins aur XP poore number hone chahiye.');put({coins:a,xp:y},`coins ${p.coins} → ${a}, xp ${p.xp} → ${y}`,s)};
   b.onclick=()=>{if(confirm(p.ban?'Is player ko dobara ijazat dein?':'Is player ko block karein?'))put({ban:!p.ban},p.ban?'unblocked':'blocked',b)};
   r.append(mk(c,'Coins'),mk(x,'XP'));
-  let g={};try{g=JSON.parse(p.data)||{}}catch{}const det=el('details'),mail=el('p','Email: …'),pw=el('button','Send password link'),ul=el('ul');det.append(el('summary','Player details'));pw.hidden=true;
+  let g={};try{g=JSON.parse(p.data)||{}}catch{}const det=el('details'),mail=el('p','Email: …'),pw=el('button','Send password link'),ul=el('ul');det.append(el('summary','Player details'));if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,3700}$/.test(g.pic||'')){const i=el('img');i.src=g.pic;i.alt='Player picture';i.style.cssText='width:96px;height:96px;border-radius:12px;display:block;margin:8px 0';det.append(i)}pw.hidden=true;
   det.append(el('p',`Played ${g.played||0}, won ${g.won||0}, best streak ${g.st?.best||0}, rivals sent back ${g.st?.caps||0}`),el('p',`Title: ${g.title||'none'}. Prizes: ${(g.got||[]).join(', ')||'none'}`),el('p',`Bought: ${(g.own||[]).join(', ')||'nothing'}`),el('p','Last games:'),ul);
   ul.append(...((g.hist||[]).slice(0,10).map(h=>el('li',`${new Date(h.d).toLocaleString()}: ${h.won?'won':'place '+h.p+' of '+h.n}, ${h.on?'online':'offline'}, ${h.c} coins, with ${(h.names||[]).join(', ')}`))));if(!ul.children.length)ul.append(el('li','No finished games yet.'));
   AD.contact(p.id).then(m=>{mail.textContent='Email: '+(m||'not known yet, comes when the player opens the game again');if(m){pw.hidden=false;pw.onclick=()=>{if(confirm(`${m} par naya password banane ka link bhejein?`))run(pw,()=>AD.reset(p,m),'Link bhej diya. Player apni email dekhe.')}}},()=>mail.textContent='Email: not allowed. Kya naye rules lag chuke hain?');r2.append(s,b);li.append(el('b',(p.name||'No name')+(p.ban?' (blocked)':'')),el('p',`ID ${p.pid}, last seen ${when(p.at)}`),mail,r,r2,pw,det);return li}):[el('li','Koi player nahi mila.')]))}
 $('q').onsubmit=async e=>{e.preventDefault();const t=$('t').value.trim();if(!t)return;const l=await run(e.submitter,()=>AD.find(t));if(l)draw(l)};
 $('rec').onclick=async()=>{const l=await run($('rec'),()=>AD.recent());if(l)draw(l)};
+const drawRp=l=>$('rp').replaceChildren(...(l.length?l.map(x=>{const li=el('li',`${x.name}: ${x.why}`),w=el('div'),o=el('button','Open player'),d=el('button','Done');w.className='row';o.className='p';
+  o.onclick=async()=>{const p=await run(o,()=>AD.player(x.who));if(p){draw([p]);$('res').scrollIntoView({block:'center'})}else if(p===null)say('Yeh account delete ho chuka hai.')};
+  d.onclick=()=>run(d,async()=>{await AD.done(x);drawRp(l.filter(y=>y!==x))},'Report band ho gayi.');
+  w.append(o,d);li.append(el('p',when(x.at)),w);return li}):[el('li','Abhi koi report nahi.')]));
+$('rpb').onclick=async()=>{const l=await run($('rpb'),()=>AD.reports());if(l)drawRp(l)};
 $('lgb').onclick=async()=>{const l=await run($('lgb'),()=>AD.log());if(l)$('lg').replaceChildren(...(l.length?l.map(x=>{const li=el('li',x.what);li.append(el('p',when(x.at)));return li}):[el('li','Abhi koi tabdeeli nahi hui.')]))};
 $('fg').onclick=()=>{const e=$('em').value.trim();if(!e||!$('em').checkValidity()){$('em').focus();return say('Pehle upar apni email likho.')}run($('fg'),()=>AD.forgot(e),'Email bhej di. Us ka link khol kar password banao, phir yahan sign in karo. Spam bhi dekh lena.')};
 $('goo').onclick=()=>run($('goo'),async()=>INAPP?AD.token(await parent.googleToken()):AD.google());$('f').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await AD.login($('em').value.trim(),$('pw').value);$('pw').value=''})};

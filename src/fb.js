@@ -34,5 +34,6 @@ window.FB={
   first:(u,d)=>{const b=writeBatch(db);b.set(id(d.pid),{uid:u});b.set(user(u),row(d));return b.commit()}, // the ID and the account are made together, so an ID can never belong to two people
   contact:(u,email)=>setDoc(doc(db,'contacts',u),{email,at:serverTimestamp()}), // so the owner can help this player; nobody else can read it
   save:(u,d)=>setDoc(user(u),row(d)),
+  report:(who,name,why)=>{const by=auth.currentUser.uid;return setDoc(doc(db,'reports',by+'_'+who),{by,who,name:String(name).slice(0,14),why,at:serverTimestamp()})}, // one report for each pair of players; only admins can read them
   remove:async(u,p)=>{const c=auth.currentUser;if(Date.now()-Date.parse(c.metadata.lastSignInTime)>24e4)throw{code:'auth/requires-recent-login'};const b=writeBatch(db);b.delete(id(p));b.delete(user(u));await b.commit();await deleteDoc(doc(db,'contacts',u)).catch(()=>{});await deleteUser(c)}
 };
