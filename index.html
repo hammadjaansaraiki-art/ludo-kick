@@ -55,6 +55,13 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 
 <style>
 #menu{position:fixed;inset:0;z-index:5;overflow:hidden auto;background:radial-gradient(circle at 50% 34%,#59a5ff 0,#1f62de 42%,#0f3a9f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + var(--ct)) calc(16px + var(--cr)) 18px calc(16px + var(--cl))}
+/* --m makes the whole first page smaller until it fits the phone, so nobody has to scroll */
+@media(orientation:portrait){#menu{gap:calc(12px*var(--m,1));padding-bottom:calc(18px*var(--m,1))}
+#menu .logo{font-size:calc(62px*var(--m,1))}#menu .logo b i{width:calc(66px*var(--m,1));height:calc(72px*var(--m,1));border-radius:calc(16px*var(--m,1))}#menu .logo span{font-size:calc(36px*var(--m,1));padding:calc(5px*var(--m,1)) 22px calc(6px*var(--m,1))}#menu .logo small{font-size:max(15px,calc(19px*var(--m,1)));margin-top:calc(7px*var(--m,1))}
+#menu #hero{min-height:calc(110px*var(--m,1)*var(--m,1))}#menu .tiles{gap:calc(12px*var(--m,1))}#menu .tile{padding:calc(8px*var(--m,1)) 8px calc(12px*var(--m,1))}#menu .tile img{width:calc(88px*var(--m,1));height:calc(88px*var(--m,1))}#menu .tile.wide{padding:calc(4px*var(--m,1)) 14px calc(6px*var(--m,1))}#menu .tile.wide img{width:calc(92px*var(--m,1));height:calc(84px*var(--m,1))}}
+@media(orientation:portrait){#menu.tiny #hero{display:none}}
+@media(max-width:345px){#menu .pill{font-size:15px;padding-inline:2px}#menu .foot{gap:6px}}
+#news{flex:none;display:-webkit-box!important;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}#news[hidden]{display:none!important}#news.all{-webkit-line-clamp:none}
 #menu::before{content:"";position:fixed;left:50%;top:34%;width:240vmax;height:240vmax;translate:-50% -50%;background:repeating-conic-gradient(#fff2 0 9deg,#fff0 9deg 18deg);pointer-events:none}
 #menu>*{position:relative}
 #hero{flex:1 1 0;min-height:110px;max-height:330px;width:min(100%,430px);object-fit:contain;filter:drop-shadow(0 10px 6px #0004)}
@@ -100,14 +107,14 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 #err{color:#c01a12;font-weight:700}#err:empty{display:none}
 #me{display:flex;align-items:center;gap:8px;background:#0d2f86;color:#fff;border:3px solid #fff;border-radius:18px;padding:2px 16px 2px 4px;font-weight:800;max-width:60%;text-align:left}#me img{width:44px;height:44px;border-radius:12px;background:#4b97fb;object-fit:contain}#me span small{display:block;font-size:13px;font-weight:600;line-height:1.1}#me span i{display:block;height:5px;border-radius:3px;background:var(--gold);margin:3px 0 2px}#me img{object-fit:cover}
 #me span{overflow:hidden;line-height:1.15;min-width:104px;text-overflow:ellipsis;white-space:nowrap}
-@media(orientation:landscape) and (max-height:560px){#menu{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto;gap:6px 22px;justify-items:center;align-items:center;height:100%;overflow:hidden}
-.bar2{grid-column:1/3;width:100%}#menu .logo{grid-column:1;grid-row:2;margin-top:-6px}#hero{grid-column:1;grid-row:3/5;height:100%;max-height:none}.tiles{grid-column:2;grid-row:2/4;gap:9px}.foot{grid-column:2;grid-row:4}
-.logo b i{width:46px;height:48px;font-size:38px}.logo span{font-size:22px}.logo small{font-size:14px;margin-top:4px}.tile img{width:62px;height:62px}.tile.wide img{width:66px;height:58px}.dlg .pick img{max-width:56px}}
+@media(orientation:landscape) and (max-height:560px){#menu{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:6px 22px;justify-items:center;align-items:center;height:100%;overflow:hidden}
+.bar2{grid-column:1/3;width:100%}#menu .logo{grid-column:1;grid-row:2;margin-top:-6px}#hero{grid-column:1;grid-row:3/5;height:100%;max-height:none}.tiles{grid-column:2;grid-row:2/4;gap:9px}.foot{grid-column:2;grid-row:4}#sin{grid-column:1;grid-row:5}#news{grid-column:2;grid-row:5;-webkit-line-clamp:1}.tile{display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px 5px;font-size:19px;text-align:left}#menu{padding-bottom:12px}
+.logo b i{width:46px;height:48px;font-size:38px}.logo span{font-size:22px}.logo small{font-size:14px;margin-top:4px}.tile img{width:48px;height:48px}.tile.wide img{width:60px;height:54px}.dlg .pick img{max-width:56px}}
 </style>
 <div id="menu" hidden>
   <div class="bar2"><button id="me"><img alt=""><span></span></button><button class="coin" id="bank" aria-label="Coins and shop"></button></div>
   <button class="alt" id="sin" hidden style="width:min(100%,440px);min-height:46px;color:#12275a">Sign in to save your progress</button>
-  <button class="alt" id="news" hidden style="width:min(100%,440px);padding:8px 14px;background:#fff3c4;color:#4a2f00;text-align:left;user-select:text"></button>
+  <button class="alt" id="news" hidden style="width:min(100%,440px);padding:8px 14px 0;border-bottom:8px solid #fff3c4;background:#fff3c4;color:#4a2f00;text-align:left;user-select:text"></button>
   <h1 class="logo" aria-label="Ludo Kick, Fun Unlimited"><b><i style="background:#e8292e">L</i><i style="background:#12a150">U</i><i style="background:#f7a800">D</i><i style="background:#1b7cf2">O</i></b><span>KICK</span><small>Fun Unlimited</small></h1>
   <img id="hero" alt="" width="860" height="660">
   <div class="tiles">
@@ -732,7 +739,7 @@ const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['cla
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=39; // raise this and version.json together with every release
+const VER=40; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,ads:true,every:2,gift:50,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];
@@ -1097,7 +1104,7 @@ function gate(){const w=gateWhy();$('gate').hidden=!w;if(!w)return false;
   [$('gt').textContent,$('gp').textContent,$('gb').textContent]={update:['New version ready',again?'The new version is still on its way to you. Please try again in a few minutes.':'Update the game to keep playing. Your coins and level stay safe.',again?'Try again':'Update now'],closed:['Back soon',APP.msg||'We are making the game better. Please come back in a little while.','Try again'],net:['Connect to the internet','Please go online for a moment so the game can look for updates. After that you can play without internet again.','Try again']}[w];return true}
 async function readApp(){try{const c=await FB.config(),n=(k,a,b)=>{if(Number.isInteger(c[k]))APP[k]=clamp(c[k],a,b)};n('min',0,1e6);n('days',0,60);n('win',0,5000);n('every',0,20);n('gift',0,500);APP.ads=c.ads!==false;APP.closed=c.closed===true;APP.msg=String(c.msg||'').slice(0,300);APP.ai=['easy','hard'].includes(c.ai)?c.ai:'auto';APP.at=Date.now();store.set('ludojb-app',APP);if(inMenu){gate();notice();adStrip();drawVid()}return true}catch(e){console.warn('settings',e?.code||e);return false}}
 function notice(){$('news').hidden=!APP.msg||APP.seen===APP.msg;$('news').textContent=APP.msg}
-$('news').onclick=()=>{APP.seen=APP.msg;store.set('ludojb-app',APP);notice()};
+$('news').onclick=()=>{const n=$('news');if(n.scrollHeight>n.clientHeight+2){n.classList.add('all');return}n.classList.remove('all');APP.seen=APP.msg;store.set('ludojb-app',APP);notice()};
 $('gb').onclick=async()=>{const w=gateWhy();if(w==='update'){if(window.LK){location.href=APK;return}location.replace(location.pathname+'?v='+APP.min+(location.search.startsWith('?v='+APP.min)?'&t='+Date.now():''));return}$('gb').textContent='Checking…';if(window.FB)await readApp();gate()};
 setInterval(()=>{if(window.FB&&!document.hidden)readApp()},6e5);document.addEventListener('visibilitychange',()=>{if(window.FB&&!document.hidden&&Date.now()-APP.at>6e4)readApp()});
 const packMe=()=>({pid:me.uid,rev:me.rev||0,name:String(me.name||'').slice(0,14),coins:Math.max(0,Math.round(me.coins)||0),xp:Math.max(0,Math.round(me.xp)||0),data:JSON.stringify(me)});
@@ -1157,6 +1164,8 @@ function tapAt(x,y){
 }
 addEventListener('keydown',e=>{if(e.code==='Space'&&wait?.k==='roll'&&$('set').hidden){e.preventDefault();answer()}});
 addEventListener('resize',()=>{if(!inMenu)fit()});
+{const M=$('menu'),snug=()=>{if(M.hidden||innerWidth>innerHeight)return;for(const [tiny,to] of [[false,.6],[true,.5]]){M.classList.toggle('tiny',tiny);for(let m=1;m>=to;m-=.02){M.style.setProperty('--m',m.toFixed(2));if(M.scrollHeight<=M.clientHeight+1)return}}};
+  new ResizeObserver(snug).observe(M);new MutationObserver(snug).observe(M,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden']});document.fonts?.ready.then(snug)}
 document.addEventListener('visibilitychange',()=>{if(S.ctx)document.hidden?S.ctx.suspend():S.ctx.resume()});
 
 // the phone's Back button in the app: close what is open, then ask to leave the game; false lets the app go to the background
