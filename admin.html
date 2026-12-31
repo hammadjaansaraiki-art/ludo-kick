@@ -18,7 +18,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <header><h1>Ludo Kick Admin</h1><button id="out" hidden>Sign out</button></header>
 <main>
 <section id="s0"><h2>Sign in</h2><p class="h">Yeh page sirf game ke malik ke liye hai.</p><button class="p" id="goo" style="width:100%">Continue with Google</button>
-<form id="f"><label>Email<input id="em" type="email" autocomplete="email" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button style="width:100%">Sign in with email</button></form></section>
+<form id="f"><label>Email<input id="em" type="email" autocomplete="email" required></label><label>Password<input id="pw" type="password" autocomplete="current-password" required></label><button style="width:100%">Sign in with email</button><button type="button" id="fg" style="width:100%;margin-top:8px;background:none;text-decoration:underline">Set or reset password</button></form></section>
 <section id="s1" hidden><h2>Not an admin yet</h2><p>Aap sign in hain, lekin yeh account admin nahi hai. Admin sirf Firebase console se banta hai, taake koi aur khud ko admin na bana sake.</p><p>Aap ka UID: <code id="uid"></code></p><div class="row"><button id="cp">Copy UID</button><button class="p" id="re">Check again</button></div>
 <ol style="list-style:decimal"><li>Firebase console mein Firestore kholo.</li><li><b>Start collection</b> dabao, Collection ID: <code>admins</code></li><li><b>Document ID</b> mein apna UID paste karo.</li><li>Field: <code>name</code>, Value: apna naam. Phir <b>Save</b>.</li></ol></section>
 <div id="s2" hidden style="display:grid;gap:14px">
@@ -39,19 +39,20 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <section><h2>What admins changed</h2><button id="lgb" style="width:100%">Show the last 20 changes</button><ul id="lg"></ul></section>
 </div></main><p id="msg" role="status" hidden></p>
 <script src="lib/admin.js"></script><script>
-const $=i=>document.getElementById(i);let me=null,cfg={},live=0,mt;
+const $=i=>document.getElementById(i),INAPP=location.search==='?app',SITE=INAPP?'https://hammadjaansaraiki-art.github.io/ludo-kick/':'';if(INAPP)$('goo').hidden=true; // Google does not allow its window inside an app
+let me=null,cfg={},live=0,mt;
 const say=(t,k)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').hidden=true,5000)};
 const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)say(ok);return r}catch(e){console.warn(e);say({'permission-denied':'Firebase ne ijazat nahi di. Kya naye rules lag chuke hain?','auth/invalid-credential':'Email ya password ghalat hai.','auth/unauthorized-domain':'Yeh website Firebase ke Authorised domains mein nahi hai.','auth/popup-blocked':'Browser ne Google ki window rok di.','auth/popup-closed-by-user':'Google ki window band ho gayi.','failed-precondition':'Firebase ko ek index chahiye. Console mein diya hua link kholo.'}[e.code]||'Kaam nahi hua: '+(e.code||e.message))}finally{if(b)b.disabled=false}};
 const D={min:0,closed:false,days:3,msg:'',luck:0,ai:'auto',win:100,ads:true,every:2,gift:50},el=(t,x)=>{const e=document.createElement(t);if(x!==undefined)e.textContent=x;return e},when=a=>a?.toDate?a.toDate().toLocaleString():'';
 async function show(){const u=me;$('out').hidden=!u;$('s0').hidden=!!u;$('s1').hidden=$('s2').hidden=true;if(!u)return;$('uid').textContent=u.uid;const ok=await run(null,()=>AD.isAdmin(u.uid));if(me!==u)return;if(!ok){$('s1').hidden=false;return}
-  $('s2').hidden=false;fetch('version.json?'+Date.now()).then(r=>r.json()).then(v=>{live=v.v;$('live').textContent=live}).catch(()=>{});
+  $('s2').hidden=false;fetch(SITE+'version.json?'+Date.now()).then(r=>r.json()).then(v=>{live=v.v;$('live').textContent=live}).catch(()=>{});
   await run(null,async()=>{cfg={...D,...await AD.config()};fill()});stats()}
 function fill(){for(const k of ['min','days','ai','win','every','gift'])$(k).value=cfg[k];$('ads').checked=cfg.ads;$('note').value=cfg.msg;$('closed').checked=cfg.closed}
 async function stats(){const c=await run(null,()=>AD.counts());if(!c)return;$('st').replaceChildren(...['All players','Played today','Played this week','Blocked'].map((t,i)=>{const d=el('div'),b=el('b',c[i]);d.append(b,t);return d}))}
 $('save').onclick=()=>run($('save'),async()=>{const n=(i,a,b)=>{const v=Number($(i).value);if(!Number.isInteger(v)||v<a||v>b){$(i).focus();throw{message:`number ${a} aur ${b} ke darmiyan hona chahiye.`}}return v};
   const c={min:n('min',0,1e6),closed:$('closed').checked,days:n('days',0,60),msg:$('note').value.trim(),luck:0,ai:$('ai').value,win:n('win',0,5000),ads:$('ads').checked,every:n('every',0,20),gift:n('gift',0,500)};
-  if(c.min>cfg.min&&!live)throw{message:'website ka version pata nahi chala, dobara koshish karo.'};
-  if(c.min>live&&c.min>cfg.min)throw{message:`website par abhi version ${live} hai. Pehle naya version daalo, warna sab players band ho jayenge.`};
+  if(c.min>cfg.min&&!live&&!confirm(`Naye version ka number pata nahi chala. Kya version ${c.min} waqai ban kar players ke paas pohanch chuka hai? Agar nahi to Cancel dabao, warna game sab ke liye band ho jayegi.`))return;
+  if(live&&c.min>live&&c.min>cfg.min)throw{message:`website par abhi version ${live} hai. Pehle naya version daalo, warna sab players band ho jayenge.`};
   const what=Object.keys(c).filter(k=>c[k]!==cfg[k]).map(k=>`${k}: ${cfg[k]} → ${c[k]}`).join(', ');if(!what){say('Kuch badla nahi.');return}
   if((c.closed&&!cfg.closed||c.min>cfg.min)&&!confirm(c.closed&&!cfg.closed?'Game sab ke liye band ho jayegi. Theek hai?':`Version ${c.min} se purani game sab ke liye band ho jayegi. Theek hai?`))return;
   await AD.setConfig(c,what);cfg=c;say('Save ho gaya. Players ko 10 minute ke andar mil jayega.')});
@@ -68,6 +69,7 @@ function draw(l){$('res').replaceChildren(...(l.length?l.map(p=>{const li=el('li
 $('q').onsubmit=async e=>{e.preventDefault();const t=$('t').value.trim();if(!t)return;const l=await run(e.submitter,()=>AD.find(t));if(l)draw(l)};
 $('rec').onclick=async()=>{const l=await run($('rec'),()=>AD.recent());if(l)draw(l)};
 $('lgb').onclick=async()=>{const l=await run($('lgb'),()=>AD.log());if(l)$('lg').replaceChildren(...(l.length?l.map(x=>{const li=el('li',x.what);li.append(el('p',when(x.at)));return li}):[el('li','Abhi koi tabdeeli nahi hui.')]))};
+$('fg').onclick=()=>{const e=$('em').value.trim();if(!e||!$('em').checkValidity()){$('em').focus();return say('Pehle upar apni email likho.')}run($('fg'),()=>AD.forgot(e),'Email bhej di. Us ka link khol kar password banao, phir yahan sign in karo. Spam bhi dekh lena.')};
 $('goo').onclick=()=>run($('goo'),()=>AD.google());$('f').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await AD.login($('em').value.trim(),$('pw').value);$('pw').value=''})};
 $('out').onclick=()=>AD.out();$('re').onclick=show;$('cp').onclick=()=>navigator.clipboard.writeText(me.uid).then(()=>say('Copy ho gaya.'));
 AD.onUser(u=>{me=u;show()});

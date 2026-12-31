@@ -1,0 +1,11 @@
+{
+  "name": "zorapixel-admin",
+  "version": "1.0.0",
+  "build": 1,
+  "private": true,
+  "author": "Hammad Jaan",
+  "license": "UNLICENSED",
+  "description": "One app with the admin panels of all ZoraPixel games. It holds no passwords: every panel asks for its own sign in.",
+  "dependencies": { "@capacitor/android": "^9.2.1", "@capacitor/app": "^9.0.3", "@capacitor/core": "^9.2.1" },
+  "devDependencies": { "@capacitor/cli": "^8.7.2", "esbuild": "^0.28.2" }
+}

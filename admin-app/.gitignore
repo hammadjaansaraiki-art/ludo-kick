@@ -1,0 +1,6 @@
+node_modules/
+www/
+keys/
+*.p12
+*.jks
+signing.txt

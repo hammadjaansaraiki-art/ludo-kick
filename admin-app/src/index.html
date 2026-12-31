@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ZoraPixel Admin</title>
+<style>
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%}body{margin:0;background:#f1eff9;color:#1d1a33;font:500 16px/1.45 system-ui,Roboto,sans-serif;display:flex;flex-direction:column}
+header{background:#1b1446;color:#fff;padding:10px 14px;display:flex;align-items:center;gap:12px;min-height:60px;flex:none}h1{font-size:20px;margin:0}
+button,a.k{font:inherit;color:inherit;border:0;cursor:pointer;text-align:left}button:active,a.k:active{filter:brightness(.94)}:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+#back{background:#372c7d;border-radius:11px;min-height:44px;padding:0 16px;font-weight:700}
+main{flex:1;overflow:auto;padding:18px 14px 28px}main>*{max-width:640px;margin-inline:auto}h2{font-size:17px;margin:26px auto 10px}h2:first-child{margin-top:0}
+#g{display:grid;gap:12px}.c{background:#fff;border-radius:18px;padding:14px;display:grid;grid-template-columns:76px 1fr;gap:14px;align-items:center;width:100%;box-shadow:0 1px 4px #1b144622}.c img{width:76px;height:76px;border-radius:17px;display:block}.c b{display:block;font-size:19px;line-height:1.25}.c span{color:#57517a;font-size:15px}
+#l{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}a.k{background:#fff;border-radius:14px;padding:12px 14px;min-height:52px;display:flex;align-items:center;font-weight:650;text-decoration:none;box-shadow:0 1px 4px #1b144622}
+#f{flex:1;position:relative}iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}small{display:block;text-align:center;color:#57517a;margin:26px auto 0;font-size:14px}
+</style></head><body>
+<header><button id="back" hidden>All games</button><h1 id="t">ZoraPixel Admin</h1></header>
+<main id="m"><h2>Games</h2><div id="g"></div><h2>Useful pages</h2><div id="l"></div><small>Made by Hammad Jaan</small></main>
+<div id="f" hidden></div>
+<script>
+// A new game needs one line here and its panel in this folder.
+const GAMES=[
+  {id:'puzzle',name:'Puzzle Orbit',text:'Games on or off, levels, coins, ads, events, messages',img:'img/puzzle.svg',page:'puzzle.html'},
+  {id:'ludo',name:'Ludo Kick',text:'Players, updates, coins, ads, messages, blocking',img:'img/ludo.png',page:'ludo.html?app'}];
+const LINKS=[['Play Console','https://play.google.com/console'],['AdMob','https://apps.admob.com'],['Firebase','https://console.firebase.google.com'],['GitHub','https://github.com/hammadjaansaraiki-art']];
+const $=i=>document.getElementById(i),el=(t,o={})=>Object.assign(document.createElement(t),o);let open=null;
+function show(g){open=g;for(const f of $('f').children)f.hidden=true;$('m').hidden=!!g;$('f').hidden=$('back').hidden=!g;$('t').textContent=g?g.name:'ZoraPixel Admin';
+  if(g){let f=$('p-'+g.id);if(!f){f=el('iframe',{id:'p-'+g.id,title:g.name+' panel',src:g.page});$('f').append(f)}f.hidden=false}} // a panel stays as it was when you come back to it
+window.goHome=()=>{if(!open)return false;show(null);return true};$('back').onclick=goHome;
+for(const g of GAMES){const b=el('button',{className:'c',onclick:()=>show(g)}),d=el('div');d.append(el('b',{textContent:g.name}),el('span',{textContent:g.text}));b.append(el('img',{src:g.img,alt:''}),d);$('g').append(b)}
+for(const [n,h] of LINKS)$('l').append(el('a',{className:'k',href:h,target:'_blank',rel:'noopener',textContent:n}));
+</script><script src="lib/app.js"></script></body></html>
