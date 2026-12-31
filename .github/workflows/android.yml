@@ -29,7 +29,12 @@ jobs:
           if [ -z "$SIGNING" ]; then ./gradlew --no-daemon assembleDebug; echo "The secret SIGNING is not set yet, so this was only a test build."; exit 0; fi
           export KEYSTORE_PASS="${SIGNING%%:*}" KEYSTORE_FILE="$RUNNER_TEMP/key.p12"
           echo "${SIGNING#*:}" | tr -d ' \n\r' | base64 -d > "$KEYSTORE_FILE"
-          ./gradlew --no-daemon assembleRelease bundleRelease
+          ./gradlew --no-daemon assembleRelease
+          # the file for Google Play may only update through Google Play, so its Update button opens the store
+          P=app/src/main/assets/public/index.html
+          sed -i 's#https://github.com/[^"'"'"']*/LudoKick.apk#https://play.google.com/store/apps/details?id=com.ludokick.fununlimited#g' $P
+          grep -q 'store/apps/details?id=com.ludokick.fununlimited' $P; ! grep -q 'LudoKick.apk' $P
+          ./gradlew --no-daemon bundleRelease
           rm -f "$KEYSTORE_FILE"
       - name: Release
         if: github.ref == 'refs/heads/main'
@@ -41,4 +46,4 @@ jobs:
           [ -f $A/apk/release/app-release.apk ] || exit 0
           cp $A/apk/release/app-release.apk LudoKick.apk; cp $A/bundle/release/app-release.aab LudoKick.aab
           gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true
-          gh release create "v$V" LudoKick.apk LudoKick.aab --title "Ludo Kick $V" --notes "Version $V" --target "$GITHUB_SHA"
+          for i in 1 2 3; do gh release create "v$V" LudoKick.apk LudoKick.aab --title "Ludo Kick $V" --notes "Version $V" --target "$GITHUB_SHA" && exit 0; sleep 20; gh release delete "v$V" --yes --cleanup-tag 2>/dev/null || true; done; exit 1
