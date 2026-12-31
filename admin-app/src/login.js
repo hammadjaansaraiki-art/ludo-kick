@@ -1,0 +1,9 @@
+// Every sign in form in this app: an eye on the password, and the email is remembered (the password never is; the sign in itself is kept by Firebase).
+(()=>{const KEY='zp-mail-'+location.pathname,get=()=>{try{return localStorage.getItem(KEY)||''}catch{return''}},put=v=>{try{localStorage.setItem(KEY,v)}catch{}};
+const OPEN='<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const css=document.createElement('style');css.textContent='.eyeW{position:relative;display:block;width:100%}.eyeW input{padding-right:56px!important;width:100%}.eyeW button{position:absolute;right:2px;top:0;bottom:0;margin:0;width:50px;min-height:0;padding:0;border:0;background:none;color:#4a4a72;display:grid;place-items:center;cursor:pointer}.eyeW svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}';document.head.append(css);
+function fix(){for(const p of document.querySelectorAll('input[type=password]:not([data-eye])')){p.dataset.eye=1;p.autocomplete='current-password';const w=document.createElement('span'),b=document.createElement('button');w.className='eyeW';p.replaceWith(w);b.type='button';w.append(p,b);
+    const draw=()=>{const on=p.type==='text';b.setAttribute('aria-label',on?'Hide password':'Show password');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+OPEN+(on?'<path d="M3 21 21 3"/>':'')+'</svg>'};draw();
+    b.onclick=e=>{e.preventDefault();p.type=p.type==='text'?'password':'text';draw()};
+    const f=p.form,m=f?.querySelector('input[type=email]');if(m){m.autocomplete='username';if(!m.value)m.value=get();f.addEventListener('submit',()=>{put(m.value.trim());p.type='password';draw()},true)}}}
+new MutationObserver(fix).observe(document.documentElement,{childList:true,subtree:true});fix()})();
