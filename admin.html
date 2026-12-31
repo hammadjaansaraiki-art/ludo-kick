@@ -39,7 +39,7 @@ ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}li{border:2px 
 <section><h2>What admins changed</h2><button id="lgb" style="width:100%">Show the last 20 changes</button><ul id="lg"></ul></section>
 </div></main><p id="msg" role="status" hidden></p>
 <script src="lib/admin.js"></script><script>
-const $=i=>document.getElementById(i),INAPP=location.search==='?app',SITE=INAPP?'https://hammadjaansaraiki-art.github.io/ludo-kick/':'';if(INAPP)$('goo').hidden=true; // Google does not allow its window inside an app
+const $=i=>document.getElementById(i),INAPP=location.search==='?app',SITE=INAPP?'https://hammadjaansaraiki-art.github.io/ludo-kick/':'';// inside the app Google's window is not allowed, so the app asks the phone for the account
 let me=null,cfg={},live=0,mt;
 const say=(t,k)=>{$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);if(!k)mt=setTimeout(()=>$('msg').hidden=true,5000)};
 const run=async(b,f,ok)=>{if(b)b.disabled=true;try{const r=await f();if(ok)say(ok);return r}catch(e){console.warn(e);say({'permission-denied':'Firebase ne ijazat nahi di. Kya naye rules lag chuke hain?','auth/invalid-credential':'Email ya password ghalat hai.','auth/unauthorized-domain':'Yeh website Firebase ke Authorised domains mein nahi hai.','auth/popup-blocked':'Browser ne Google ki window rok di.','auth/popup-closed-by-user':'Google ki window band ho gayi.','failed-precondition':'Firebase ko ek index chahiye. Console mein diya hua link kholo.'}[e.code]||'Kaam nahi hua: '+(e.code||e.message))}finally{if(b)b.disabled=false}};
@@ -70,7 +70,7 @@ $('q').onsubmit=async e=>{e.preventDefault();const t=$('t').value.trim();if(!t)r
 $('rec').onclick=async()=>{const l=await run($('rec'),()=>AD.recent());if(l)draw(l)};
 $('lgb').onclick=async()=>{const l=await run($('lgb'),()=>AD.log());if(l)$('lg').replaceChildren(...(l.length?l.map(x=>{const li=el('li',x.what);li.append(el('p',when(x.at)));return li}):[el('li','Abhi koi tabdeeli nahi hui.')]))};
 $('fg').onclick=()=>{const e=$('em').value.trim();if(!e||!$('em').checkValidity()){$('em').focus();return say('Pehle upar apni email likho.')}run($('fg'),()=>AD.forgot(e),'Email bhej di. Us ka link khol kar password banao, phir yahan sign in karo. Spam bhi dekh lena.')};
-$('goo').onclick=()=>run($('goo'),()=>AD.google());$('f').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await AD.login($('em').value.trim(),$('pw').value);$('pw').value=''})};
-$('out').onclick=()=>AD.out();$('re').onclick=show;$('cp').onclick=()=>navigator.clipboard.writeText(me.uid).then(()=>say('Copy ho gaya.'));
+$('goo').onclick=()=>run($('goo'),async()=>INAPP?AD.token(await parent.googleToken()):AD.google());$('f').onsubmit=e=>{e.preventDefault();run(e.submitter,async()=>{await AD.login($('em').value.trim(),$('pw').value);$('pw').value=''})};
+$('out').onclick=()=>{if(INAPP)parent.googleOut?.();AD.out()};$('re').onclick=show;$('cp').onclick=()=>navigator.clipboard.writeText(me.uid).then(()=>say('Copy ho gaya.'));
 AD.onUser(u=>{me=u;show()});
 </script></body></html>

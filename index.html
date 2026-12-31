@@ -26,10 +26,11 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </head>
 <body>
 <style>
+:root{--ct:0px;--cl:0px;--cr:0px} /* room for the camera hole: the picture goes under it, buttons do not */
 #slots,#hud{--sl:62px;--cw:min(calc(50vw - 82px),190px)}
 #slots i{position:fixed;width:var(--sl);height:var(--sl);border-radius:16px;background:#0a2a7d;border:4px solid #fff6;transition:background .2s,border-color .2s}
 #slots i.on{background:#fff;border-color:var(--c);box-shadow:0 0 0 4px #ffc53d}
-#slots .p0,#slots .p1{left:calc(14px + var(--cw))}#slots .p2,#slots .p3{right:calc(14px + var(--cw))}#slots i.off{visibility:hidden}
+#slots .p0,#slots .p1{left:calc(14px + var(--cw) + var(--cl))}#slots .p2,#slots .p3{right:calc(14px + var(--cw) + var(--cr))}#slots i.off{visibility:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 .logo{margin:0;display:grid;justify-items:center;font:400 62px/1 "Lilita One","Baloo 2",sans-serif}
 .logo b{display:flex;gap:5px;font-weight:400}
@@ -41,7 +42,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #load::before{content:"";position:absolute;inset:-30px;background:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAA5ABwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCmkWUKkcipPKyi1Zjjyc45H61OLfjp3r6K6R41zPaLMn0qFoC53Aj8a0pIcYGCN3OfaoGRs/KOKE09h3a3L1umcdfxrRjhBFZsbSoUWOJmZ+F79s1aEF5qFoEUNCA+2Qpgk+wPavPq4uMrqm9fwOuOElFKVTRN/P7iAWQgaRjsJJwNnTFV3Ubjnca1JoLlXjjS2kIIODjgYqpcWVxHLt8tm4ByvIrWjiafwymrmM6M73UXYtTyWzxJp9pEySkbfMKnd25Pt7+9V9Jn1KDZBbwqIZJvlZxnLjOSD36dK586lqRmFxiMOOAQAMVYttZ1K2SJBbWxRCSMryc9ec15jwdRrVHqRr0opq519+bpYA0sayqCQx8vGQRyR6D8qwnhd5HaRMEnIDFun4VnX+uX9xPIIIBCrklgSGzzn/OKqf2lqCgKyQnHTKKa0p4RupzTjpbbzMZV7Q5YvUyzdk4GaVrw8c1n96U16fMzm5UX3uycHNH2vPeqB6UDpRzMOVH/2Q==) center/cover;filter:blur(14px)}
 #load .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}#load .bg.in{opacity:1}
 @media(orientation:landscape){#load::before{background-image:url(data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAUACgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCjbqOuGU+1altFk8is+ymSJ90qCb5SAuSOfXitpy97uljtmQJgeWCTu9Mn6/nXsV8UqOljgpYd1bO/Um+yjy81nzwneFUfMTgVs6YY7m1ETGaOQISQRxgHGcmqM0eycKfKcRHcxZj8w98VzPMIxTsm2WsHJuzdkYN0F3tmPvjAoouJVkJZGAyc4HQUV6K1SOcw1u54xlHwfWpxrmqDgX0w6fxenSiiuacVJ6nVCTitAXW9TUDbdyDAxkYzj600azqSjAvJQOe/r1ooqFGK2RTbluRG7mdfmbNFFFbpsxsj/9k=)}}
-#load h1{position:absolute;left:0;right:0;top:max(3.5vh,14px);margin:0}
+#load h1{position:absolute;left:0;right:0;top:calc(max(3.5vh,14px) + var(--ct));margin:0}
 #bar{position:absolute;left:50%;translate:-50% 0;bottom:max(6vh,26px);width:min(84vw,420px);height:34px;border-radius:20px;border:4px solid #fff;background:#0b2a78;overflow:hidden;box-shadow:0 5px 0 #0005}
 #bar i{position:absolute;inset:0;background:linear-gradient(#ffd95a,#ff9d00);transform-origin:0 50%;transform:scaleX(.04);transition:transform 1.6s ease-out}
 #bar b{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font:800 17px "Baloo 2",sans-serif;text-shadow:0 1px 3px #0009}
@@ -53,7 +54,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#bar i").style.transform="scaleX(.55)"}));self.loadT=performance.now()</script>
 
 <style>
-#menu{position:fixed;inset:0;z-index:5;overflow:hidden auto;background:radial-gradient(circle at 50% 34%,#59a5ff 0,#1f62de 42%,#0f3a9f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px 18px}
+#menu{position:fixed;inset:0;z-index:5;overflow:hidden auto;background:radial-gradient(circle at 50% 34%,#59a5ff 0,#1f62de 42%,#0f3a9f 100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:calc(10px + var(--ct)) calc(16px + var(--cr)) 18px calc(16px + var(--cl))}
 #menu::before{content:"";position:fixed;left:50%;top:34%;width:240vmax;height:240vmax;translate:-50% -50%;background:repeating-conic-gradient(#fff2 0 9deg,#fff0 9deg 18deg);pointer-events:none}
 #menu>*{position:relative}
 #hero{flex:1 1 0;min-height:110px;max-height:330px;width:min(100%,430px);object-fit:contain;filter:drop-shadow(0 10px 6px #0004)}
@@ -67,7 +68,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .rk{display:inline-block;color:#fff;font-weight:800;border-radius:10px;padding:2px 12px;font-size:16px}
 .who{display:flex;gap:12px;align-items:center}.who>img{width:92px;height:92px;border-radius:22px;border:4px solid #1f62de;object-fit:cover;background:#dbe7ff;flex:none}
 .rows{list-style:none;margin:0;padding:0;display:grid;gap:7px}.rows li{background:#e8effd;border-radius:14px;padding:8px 12px;margin:0;display:grid;gap:3px}.rows li b{display:flex;justify-content:space-between;gap:8px;font-size:17px}.rows li.ok{background:#dcf7e2}.rows small{font-size:14px;font-weight:500}.rows button{min-height:36px;border-radius:10px;background:#1f62de;color:#fff;font-weight:800;font-size:14px;padding:0 12px}
-#ach{position:fixed;left:50%;top:-90px;translate:-50% 0;z-index:29;background:#fff;border:4px solid var(--gold);border-radius:20px;padding:8px 22px;text-align:center;font-weight:600;transition:top .35s;box-shadow:0 8px 20px #0006;width:max-content;max-width:92vw;pointer-events:none}#ach b{display:block;font:400 23px/1.1 "Lilita One","Baloo 2",sans-serif}#ach.in{top:14px}
+#ach{position:fixed;left:50%;top:-90px;translate:-50% 0;z-index:29;background:#fff;border:4px solid var(--gold);border-radius:20px;padding:8px 22px;text-align:center;font-weight:600;transition:top .35s;box-shadow:0 8px 20px #0006;width:max-content;max-width:92vw;pointer-events:none}#ach b{display:block;font:400 23px/1.1 "Lilita One","Baloo 2",sans-serif}#ach.in{top:calc(14px + var(--ct))}
 .mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.mv button{min-height:50px;border-radius:14px;font-weight:800;background:#dfe9ff}.mv button[aria-pressed=true]{background:#27a844;color:#fff}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,440px)}
 .tile.wide{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:14px;padding:4px 14px 6px;font-size:27px;text-align:left}.tile.wide img{width:92px;height:84px}.tile.wide small{display:block;font:600 15px/1.2 'Baloo 2',sans-serif}
@@ -78,7 +79,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .pill{flex:1;background:var(--gold);color:#4a2f00;border-radius:16px;font-weight:800;font-size:17px;box-shadow:0 5px 0 #b57f00}
 .big{background:var(--go);color:#fff;font:400 26px "Lilita One","Baloo 2",sans-serif;border-radius:18px;min-height:58px;box-shadow:0 5px 0 #12702a}
 .alt{background:#dfe9ff;border-radius:14px;font-weight:700}
-#win,#onl,#buy,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:12px;background:#04133fb8}
+#win,#onl,#buy,#gate,#log,#prof,#how,#shp,#pri,#his,#yes{position:fixed;inset:0;z-index:6;display:grid;place-items:center;padding:calc(12px + var(--ct)) calc(12px + var(--cr)) 12px calc(12px + var(--cl));background:#04133fb8}
 .dlg>div{width:min(100%,430px);max-height:100%;overflow-y:auto;background:#fff;border-radius:26px;border:5px solid #fff;box-shadow:0 0 0 4px #0d2f86}
 .dlg header{display:flex;align-items:center;justify-content:space-between;background:#1f62de;color:#fff;border-radius:20px 20px 0 0;padding:6px 8px 6px 18px}
 .dlg h2{margin:0;font:400 25px/1.1 "Lilita One","Baloo 2",sans-serif}
@@ -189,19 +190,19 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .opp .p1,.opp .p2,#hit.rev>div{rotate:180deg}
 .chip>div:not(.bub){min-width:0;flex:1}.chip b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.chip small{display:block;font-size:13px;font-weight:500;white-space:nowrap}.dots{display:flex;gap:2px;margin-top:3px}.dots i{width:10px;height:10px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}@media(max-width:400px){.chip{gap:5px;padding:2px 4px 2px 3px}.chip img{width:38px;height:38px}.chip b{font-size:14px}}@media(max-width:370px){.chip .ic{width:10px;height:10px}.dots i{width:8px}.dots i{height:8px}.chip img{width:32px;height:32px}.chip b{font-size:13px}}
 .chip.on{opacity:1;border-color:#fff;box-shadow:0 0 0 4px #ffc53dcc}
-.p0{left:8px;top:var(--bb,80%)}.p1{left:8px;bottom:var(--bt,80%)}.p2{right:8px;bottom:var(--bt,80%)}.p3{right:8px;top:var(--bb,80%)}
-#top{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;justify-content:space-between}
+.p0{left:calc(8px + var(--cl));top:var(--bb,80%)}.p1{left:calc(8px + var(--cl));bottom:var(--bt,80%)}.p2{right:calc(8px + var(--cr));bottom:var(--bt,80%)}.p3{right:calc(8px + var(--cr));top:var(--bb,80%)}
+#top{position:absolute;top:calc(8px + var(--ct));left:calc(8px + var(--cl));right:calc(8px + var(--cr));display:flex;gap:6px;justify-content:space-between}
 #top button{pointer-events:auto;background:#0d2f86dd;color:#fff;border-radius:12px;padding:0 12px;font-weight:700;font-size:14px}
 #pairs{margin:0;background:#fff;color:#12275a;border-radius:12px;padding:3px 12px;text-align:center;font-weight:700;font-size:14px;line-height:1.2}#pairs[hidden]{display:none}#pairs b{display:block}#pairs span{display:flex;align-items:center;justify-content:center;gap:3px}#pairs i{width:15px;height:15px;border-radius:50%}
 #top div{display:flex;gap:6px}
-#set{position:fixed;inset:0;display:grid;place-content:center;background:#0007;z-index:7}
-#set>div{background:var(--cream);border:6px solid var(--wood);border-radius:24px;padding:14px 16px;width:min(92vw,360px);display:grid;gap:8px;max-height:94vh;overflow-y:auto}
+#set{position:fixed;inset:0;display:grid;place-content:center;padding-top:var(--ct);background:#0007;z-index:7}
+#set>div{background:var(--cream);border:6px solid var(--wood);border-radius:24px;padding:14px 16px;width:min(92vw,360px);display:grid;gap:8px;max-height:calc(94vh - var(--ct));overflow-y:auto}
 #set h2{margin:0;font:400 28px/1.1 "Lilita One","Baloo 2",sans-serif}
 .opt{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#dfe9ff;border-radius:14px;padding:4px 12px;font-weight:700;text-align:left}
 .opt span{background:#8296c4;color:#fff;border-radius:999px;padding:2px 12px;min-width:54px;text-align:center}
 .opt[aria-checked=true] span{background:#1f8a3f}
-#say{position:absolute;left:50%;top:62px;translate:-50% 0;background:#fff;color:var(--ink);font-weight:700;font-size:18px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 14px #0004;transition:opacity .25s;text-align:center;width:max-content;max-width:92vw}
-@media(orientation:landscape){.p0,.p3{top:auto;bottom:12px}.p1,.p2{bottom:auto;top:64px}#slots,#hud{--cw:min(16vw,150px)}}
+#say{position:absolute;left:50%;top:calc(62px + var(--ct));translate:-50% 0;background:#fff;color:var(--ink);font-weight:700;font-size:18px;padding:6px 16px;border-radius:999px;box-shadow:0 4px 14px #0004;transition:opacity .25s;text-align:center;width:max-content;max-width:92vw}
+@media(orientation:landscape){.p0,.p3{top:auto;bottom:12px}.p1,.p2{bottom:auto;top:calc(64px + var(--ct))}#slots,#hud{--cw:min(16vw,150px)}}
 #talk{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px}
 #talk button{pointer-events:auto;background:#0d2f86;color:#fff;border:3px solid #fff;border-radius:18px;font-weight:800;padding:4px 18px;min-height:52px}
 #talk button{font-size:15px;padding:4px 12px}#talk button[aria-pressed=true]{background:#1f8a3f}
@@ -215,7 +216,7 @@ requestAnimationFrame(()=>requestAnimationFrame(()=>{document.querySelector("#ba
 .big,.tile,.pill,.pick button,.x,#top button,#talk button{transition:transform .08s}.pick button:active,.x:active,#top button:active{transform:scale(.93)}
 #hud .chip{transition:opacity .2s}
 #hit{position:absolute;left:0;right:0;bottom:12px;display:grid;justify-items:center;pointer-events:none}
-#hit.rev{bottom:auto;top:12px}
+#hit.rev{bottom:auto;top:calc(12px + var(--ct))}
 #hit>div{pointer-events:auto;background:#fff;border:4px solid #0d2f86;border-radius:24px;padding:8px 10px 10px;width:min(94vw,400px);box-shadow:0 8px 24px #0007}
 #hit h3{margin:0 0 6px;text-align:center;font:400 22px/1.1 "Lilita One","Baloo 2",sans-serif}
 .chip .ic{display:block;flex:none;width:12px;height:12px;background:#fff;clip-path:polygon(50% 0,100% 46%,86% 46%,86% 100%,14% 100%,14% 46%,0 46%)}.dots{align-items:center}
@@ -579,11 +580,11 @@ const view={t:V(0,0,1),d:40,p:.9,az:0,yo:0,bt:V(0,0,1),bd:40,bp:.9,byo:0,shake:0
 const place=(t,d,p,a)=>{cam.position.set(t.x+Math.sin(a)*Math.cos(p)*d,t.y+Math.sin(p)*d,t.z+Math.cos(a)*Math.cos(p)*d);cam.lookAt(t)};
 function fit(){
   const W=innerWidth,H=innerHeight;R.setPixelRatio(dpr);R.setSize(W,H,false);cam.fov=20;cam.aspect=W/H;cam.clearViewOffset();cam.updateProjectionMatrix();
-  let pts,top,bot;
-  {const wide=W>H;top=wide?6:108;bot=wide?6:108;view.bt=V(0,0,0);view.bp=set.tilt?.98:PI/2;{const e=set.tilt?7.7:7.53;pts=[[-e,0,e],[e,0,e],[-e,.3,-e],[e,.3,-e]]}}
+  let pts,top,bot;const cut=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ct'))||0;
+  {const wide=W>H;top=(wide?6:108)+cut;bot=wide?6:108;view.bt=V(0,0,0);view.bp=set.tilt?.98:PI/2;{const e=set.tilt?7.7:7.53;pts=[[-e,0,e],[e,0,e],[-e,.3,-e],[e,.3,-e]]}}
   const ly=Math.max(.2,(H-top-bot)/H),q=V();let d=12;for(;d<260;d+=.1){place(view.bt,d,view.bp,0);cam.updateMatrixWorld();if(pts.every(a=>{q.set(...a).project(cam);return Math.abs(q.x)<.998&&Math.abs(q.y)<ly}))break}
   view.bd=d;view.byo=(bot-top)/2;
-  if(!inMenu){const y=z=>(1-q.set(0,.2,z).project(cam).y)/2*H;document.documentElement.style.setProperty('--bt',(H>W?Math.min(H-116,H-y(flat()?-8.9:-7.8)+8):H-y(-7.8)+8)+'px');document.documentElement.style.setProperty('--bb',y(flat()&&faceOff()?8.9:7.8)+10+'px');readBoxes()}
+  if(!inMenu){const y=z=>(1-q.set(0,.2,z).project(cam).y)/2*H;document.documentElement.style.setProperty('--bt',(H>W?Math.min(H-116-cut,H-y(flat()?-8.9:-7.8)+8):H-y(-7.8)+8)+'px');document.documentElement.style.setProperty('--bb',y(flat()&&faceOff()?8.9:7.8)+10+'px');readBoxes()}
 }
 function camera(dt){
   const f=focus&&set.follow&&!calm?focus:null,k=1-Math.exp(-dt*(inMenu?3:f?3.6:2.8));
@@ -731,7 +732,7 @@ const blank=()=>({name:'',face:'boys0',won:0,played:0,coins:200,day:'',own:['cla
 if(!store.get('ludojb-cid'))store.set('ludojb-cid',Math.random().toString(36).slice(2,12));
 const CID=store.get('ludojb-cid')||Math.random().toString(36).slice(2,12),esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const SITE='https://hammadjaansaraiki-art.github.io/ludo-kick/',APK='https://github.com/hammadjaansaraiki-art/ludo-kick/releases/latest/download/LudoKick.apk';
-const VER=38; // raise this and version.json together with every release
+const VER=39; // raise this and version.json together with every release
 const APP=Object.assign({min:0,closed:false,days:3,msg:'',ai:'auto',win:100,ads:true,every:2,gift:50,at:0,seen:''},store.get('ludojb-app')||{}); // the owner's settings from the admin panel, kept so they also count without internet
 let pieces=[],turn=0,ranks=[],order=0,wait=null,playing=false;
 const seats=()=>cfg.count==2?[0,2]:cfg.count==3?[0,1,2]:[0,1,2,3];

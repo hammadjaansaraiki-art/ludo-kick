@@ -1,1 +1,18 @@
-{ "appId": "com.zorapixel.admin", "appName": "ZoraPixel Admin", "webDir": "www", "backgroundColor": "#1b1446" }
+{
+  "appId": "com.zorapixel.admin",
+  "appName": "ZoraPixel Admin",
+  "webDir": "www",
+  "backgroundColor": "#1b1446",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable",
+      "style": "DARK"
+    },
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": [
+        "google.com"
+      ]
+    }
+  }
+}

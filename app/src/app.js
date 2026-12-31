@@ -10,4 +10,7 @@ window.LK={
   out:()=>FirebaseAuthentication.signOut().catch(()=>{}),
   share:text=>Share.share({text}).catch(()=>{})
 };
+// tells the page where the camera hole is, now and whenever the phone is turned
+const cut=async()=>{try{const c=await Ads.cut(),s=document.documentElement.style;let n=0;for(const k of ['ct','cl','cr']){const v=Math.ceil(c[k]||0)+'px';if((s.getPropertyValue('--'+k)||'0px')!==v){s.setProperty('--'+k,v);n=1}}if(n)dispatchEvent(new Event('resize'))}catch{}};
+cut();addEventListener('cutchange',cut);addEventListener('load',cut);
 App.addListener('backButton',()=>{if(!window.goBack?.())App.minimizeApp()});

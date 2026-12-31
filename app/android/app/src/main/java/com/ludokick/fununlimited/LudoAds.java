@@ -67,6 +67,17 @@ public class LudoAds extends Plugin {
         call.resolve();
     }
 
+    /** The camera hole, in the page's own pixels. */
+    @PluginMethod
+    public void cut(PluginCall call) {
+        float d = getContext().getResources().getDisplayMetrics().density;
+        JSObject r = new JSObject();
+        r.put("ct", MainActivity.cut.top / d);
+        r.put("cl", MainActivity.cut.left / d);
+        r.put("cr", MainActivity.cut.right / d);
+        call.resolve(r);
+    }
+
     /* ---- Video for coins ---- */
 
     private void loadReward() {
